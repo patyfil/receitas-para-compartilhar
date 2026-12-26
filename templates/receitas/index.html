@@ -27,9 +27,11 @@
 
   <nav class="chips-categorias" aria-label="Filtrar por categoria">
     <a class="chip {% if not categoria_atual %}chip-ativo{% endif %}"
+      {% if not categoria_atual %}aria-current="true"{% endif %}
       href="{% if search_value %}{% url 'receitas:search' %}?q={{ search_value|urlencode }}{% else %}{% url 'receitas:index' %}{% endif %}">Todas</a>
     {% for categoria in categorias %}
     <a class="chip {% if categoria_atual == categoria.nome %}chip-ativo{% endif %}"
+      {% if categoria_atual == categoria.nome %}aria-current="true"{% endif %}
       href="{% url 'receitas:search' %}?categoria={{ categoria.nome|urlencode }}{% if search_value %}&amp;q={{ search_value|urlencode }}{% endif %}">{{ categoria.nome }}</a>
     {% endfor %}
   </nav>

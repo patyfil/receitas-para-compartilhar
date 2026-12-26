@@ -295,3 +295,67 @@ class FotoLeveTests(ReceitasTestCase):
         resposta = self.client.post(reverse('receitas:createReceita'), dados)
         self.assertEqual(models.Receita.objects.count(), 0)
         self.assertContains(resposta, 'não é uma imagem válida')
+
+
+class MenuTests(ReceitasTestCase):
+    """Menu principal: item da página atual destacado com aria-current."""
+
+    def test_inicio_ativo_para_anonimo(self):
+        resposta = self.client.get(reverse('receitas:index'))
+        self.assertContains(resposta, 'menu-link menu-link-ativo')
+        self.assertContains(resposta, 'aria-current="page"')
+        self.assertContains(resposta, '>Início</a>')
+        # Visitante vê Entrar/Criar conta, não os itens de quem está logado
+        self.assertContains(resposta, '>Entrar</a>')
+        self.assertContains(resposta, '>Criar conta</a>')
+        self.assertNotContains(resposta, '>Moderação')
+
+    def test_login_e_cadastro_abrem_para_anonimo(self):
+        # Login/cadastro têm página própria, sem o menu principal
+        for nome in ('loginUser', 'cadastroUser'):
+            resposta = self.client.get(reverse('receitas:' + nome))
+            self.assertEqual(resposta.status_code, 200)
+
+    def test_cadastrar_ativo_para_staff(self):
+        self.client.force_login(self.staff)
+        resposta = self.client.get(reverse('receitas:createReceita'))
+        self.assertContains(
+            resposta,
+            'class="menu-link menu-link-ativo"\n          href="%s"'
+            % reverse('receitas:createReceita'))
+        self.assertContains(resposta, 'aria-current="page"')
+        # Saudação separada, não é link; Sair continua no menu
+        self.assertContains(resposta, 'ola-usuario')
+        self.assertContains(resposta, '>Sair</a>')
+
+    def test_moderacao_ativa_com_selo_para_staff(self):
+        self.criar_receita(titulo='Pendente', status='pendente')
+        self.client.force_login(self.staff)
+        resposta = self.client.get(reverse('receitas:moderacao'))
+        self.assertContains(
+            resposta,
+            'class="menu-link menu-link-ativo"\n          href="%s"'
+            % reverse('receitas:moderacao'))
+        self.assertContains(resposta, 'selo-pendentes')
+
+    def test_minhas_ativo_e_editar_conta_como_minhas(self):
+        receita = self.criar_receita()
+        self.client.force_login(self.autora)
+        resposta = self.client.get(reverse('receitas:minhasReceitas'))
+        self.assertContains(
+            resposta,
+            'class="menu-link menu-link-ativo"\n          href="%s"'
+            % reverse('receitas:minhasReceitas'))
+        resposta = self.client.get(
+            reverse('receitas:updateReceita', args=[receita.id]))
+        self.assertContains(
+            resposta,
+            'class="menu-link menu-link-ativo"\n          href="%s"'
+            % reverse('receitas:minhasReceitas'))
+
+    def test_chip_categoria_ativo(self):
+        self.criar_receita()
+        resposta = self.client.get(
+            reverse('receitas:search'), {'categoria': 'Massas'})
+        self.assertContains(resposta, 'chip chip-ativo')
+        self.assertContains(resposta, 'aria-current="true"')

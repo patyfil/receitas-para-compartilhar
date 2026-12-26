@@ -1,53 +1,68 @@
 {% load static %}
 
-<header>
-  <div class="menu1">
+<header class="cabecalho">
+  {% with url_name=request.resolver_match.url_name %}
+  <div class="menu-topo">
+    <a class="logo-link" href="{% url 'receitas:index' %}"
+      aria-label="Receitas para compartilhar — página inicial">
+      <img src="{% static 'img/logo.png' %}" alt="Receitas para compartilhar" />
+    </a>
 
-    <div class="logo">
+    <form action="{% url 'receitas:search' %}" method="GET" class="search-form" role="search">
+      <label class="sr-only" for="search">Procurar uma receita</label>
+      <input type="search" name="q" id="search" class="search-input"
+        placeholder="Procurar uma receita" value="{{ search_value }}" />
+      <button type="submit" class="search-button" aria-label="Buscar">
+        <i class="fa-solid fa-magnifying-glass lupa" aria-hidden="true"></i>
+      </button>
+    </form>
+
+    {% if user.is_authenticated %}
+    <div class="area-usuario">
+      <span class="ola-usuario">Olá, <strong>{{ user.username }}</strong></span>
+      <a class="botao-sair" href="{% url 'receitas:logoutUser' %}">Sair</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <nav class="menu-principal" aria-label="Menu principal">
+    <ul>
       <li>
-        <a href="{% url 'receitas:index' %}"><img src="{% static 'img/logo.png' %}" alt="logo" /></a>
+        <a class="menu-link{% if url_name == 'index' %} menu-link-ativo{% endif %}"
+          href="{% url 'receitas:index' %}"
+          {% if url_name == 'index' %}aria-current="page"{% endif %}>Início</a>
       </li>
-    </div>
-    <div class="meio">
-      <div class="search">
-        <form action="{% url 'receitas:search' %}" method="GET" class="search-form" id="form">
-          <input type="search" name="q" id="search" class="search-input" placeholder="Procurar uma receita" value="{{ search_value }}" />
-          <button type="submit" class="search-button"><i class="fa-solid fa-magnifying-glass lupa"></i></button>
-        </form>
-      </div>
-    </div>
-
-    <div class="lado-direito">
       {% if user.is_authenticated %}
-      <li class="menu-item cadastrar-receita"><a class="links_menu" href="{% url 'receitas:createReceita' %}">Cadastrar receita</a></li>
-      <li class="menu-item minhas-receitas"><a class="links_menu" href="{% url 'receitas:minhasReceitas' %}">Minhas receitas</a></li>
-      {% if user.is_staff %}
-      <li class="menu-item moderacao"><a class="links_menu" href="{% url 'receitas:moderacao' %}">Moderação{% if receitas_pendentes %} <span class="selo-pendentes">{{ receitas_pendentes }}</span>{% endif %}</a></li>
-      {% endif %}
-      <li class="menu-item nome-usuario"><a class="links_menu" href="{% url 'receitas:index' %}">Olá, {{ user.username }}</a></li>
-
-      {% csrf_token %}
-      <li class="menu-item sair-menu"><a class="links_menu" href="{% url 'receitas:logoutUser' %}">Sair</a></li>
-      {% else %}
-      {% csrf_token %}
-      <li class="menu-item entrar-menu"><a class="links_menu" href="{% url 'receitas:loginUser' %}">Entrar</a></li>
-      {% endif %}
-    </div>
-
-  </div>
-
-  <hr />
-
-  <div class="menu2">
-    <ul id="menu-list">
-      {% for item in menuItems %}
       <li>
-        <a href="{% if item.query %}{% url 'receitas:search' %}?categoria={{ item.query|urlencode }}{% else %}{% url 'receitas:index' %}{% endif %}"
-          class="links_menu {% if not item.query and not categoria_atual or categoria_atual == item.query %}active{% endif %}">
-          {{ item.text }}
-        </a>
+        <a class="menu-link{% if url_name == 'createReceita' %} menu-link-ativo{% endif %}"
+          href="{% url 'receitas:createReceita' %}"
+          {% if url_name == 'createReceita' %}aria-current="page"{% endif %}>Cadastrar receita</a>
       </li>
-      {% endfor %}
+      <li>
+        <a class="menu-link{% if url_name == 'minhasReceitas' or url_name == 'updateReceita' or url_name == 'deleteReceita' %} menu-link-ativo{% endif %}"
+          href="{% url 'receitas:minhasReceitas' %}"
+          {% if url_name == 'minhasReceitas' %}aria-current="page"{% endif %}>Minhas receitas</a>
+      </li>
+      {% if user.is_staff %}
+      <li>
+        <a class="menu-link{% if url_name == 'moderacao' or url_name == 'aprovarReceita' or url_name == 'rejeitarReceita' %} menu-link-ativo{% endif %}"
+          href="{% url 'receitas:moderacao' %}"
+          {% if url_name == 'moderacao' %}aria-current="page"{% endif %}>Moderação{% if receitas_pendentes %} <span class="selo-pendentes" aria-hidden="true">{{ receitas_pendentes }}</span><span class="sr-only">({{ receitas_pendentes }} aguardando aprovação)</span>{% endif %}</a>
+      </li>
+      {% endif %}
+      {% else %}
+      <li>
+        <a class="menu-link{% if url_name == 'loginUser' %} menu-link-ativo{% endif %}"
+          href="{% url 'receitas:loginUser' %}"
+          {% if url_name == 'loginUser' %}aria-current="page"{% endif %}>Entrar</a>
+      </li>
+      <li>
+        <a class="menu-link{% if url_name == 'cadastroUser' %} menu-link-ativo{% endif %}"
+          href="{% url 'receitas:cadastroUser' %}"
+          {% if url_name == 'cadastroUser' %}aria-current="page"{% endif %}>Criar conta</a>
+      </li>
+      {% endif %}
     </ul>
-  </div>
+  </nav>
+  {% endwith %}
 </header>

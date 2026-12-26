@@ -82,19 +82,27 @@
 
 .chip {
     flex: 0 0 auto;
-    padding: 9px 16px;
-    border: 1px solid var(--color-ter);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 9px 18px;
+    border: 1px solid var(--color-qua);
     border-radius: 999px;
     color: var(--color-pri);
-    font-weight: 500;
+    font-weight: 600;
     text-decoration: none;
-    background: #ffffff;
+    background: var(--color-qui);
 }
 
-.chip:hover,
+.chip:hover {
+    border-color: var(--color-ter);
+    background: var(--color-qua);
+    color: var(--color-pri);
+}
+
 .chip:focus-visible {
-    border-color: var(--color-sec);
-    color: var(--color-sec);
+    outline: 3px solid var(--color-sec);
+    outline-offset: 2px;
 }
 
 .chip-ativo {
@@ -105,6 +113,7 @@
 
 .chip-ativo:hover,
 .chip-ativo:focus-visible {
+    background: var(--color-pri);
     color: #ffffff;
 }
 
@@ -400,14 +409,7 @@
     overflow-wrap: break-word;
 }
 
-/* Menu de quem está logado quebra em linhas no celular, sem apertar */
 @media (max-width: 640px) {
-    .lado-direito {
-        flex-wrap: wrap;
-        gap: 6px 14px;
-        text-align: center;
-    }
-
     .titulo h1 {
         font-size: 38px;
         overflow-wrap: break-word;
@@ -441,4 +443,214 @@
     font-size: 16px;
     color: var(--cinza-escuro);
     background: var(--color-qui);
+}
+
+/* ===== Menu principal (2026-12-26) =====
+   Pílulas com alvo de toque grande; o item da página atual fica
+   preenchido no vermelho da marca, com texto branco. */
+
+header.cabecalho {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--color-qua);
+}
+
+.menu-topo {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.logo-link {
+    justify-self: start;
+    line-height: 0;
+}
+
+.logo-link img {
+    width: 260px;
+    max-width: 100%;
+    height: auto;
+}
+
+.logo-link:focus-visible {
+    outline: 3px solid var(--color-sec);
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+
+.menu-topo .search-form {
+    width: 320px;
+    max-width: 100%;
+    height: auto;
+    min-height: 52px;
+    padding: 4px 6px 4px 14px;
+    align-items: center;
+    gap: 8px;
+}
+
+.menu-topo .search-input {
+    min-width: 0;
+    flex: 1;
+}
+
+.menu-topo .search-button {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+.menu-topo .search-button:focus-visible {
+    outline: 3px solid var(--color-sec);
+    outline-offset: 2px;
+}
+
+.area-usuario {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ola-usuario {
+    color: var(--cinza-escuro);
+    white-space: nowrap;
+}
+
+.ola-usuario strong {
+    color: var(--color-pri);
+}
+
+.botao-sair {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--cinza-claro);
+    border-radius: 999px;
+    color: var(--cinza-escuro);
+    font-weight: 600;
+    text-decoration: none;
+    background: #ffffff;
+}
+
+.botao-sair:hover {
+    border-color: var(--color-sec);
+    color: var(--color-sec);
+}
+
+.botao-sair:focus-visible {
+    outline: 3px solid var(--color-sec);
+    outline-offset: 2px;
+}
+
+.menu-principal {
+    width: 100%;
+    max-width: 1100px;
+    margin: 12px auto 0;
+}
+
+.menu-principal ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+}
+
+.menu-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 20px;
+    border: 1px solid var(--color-qua);
+    border-radius: 999px;
+    background: var(--color-qui);
+    color: var(--color-pri);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.menu-link:hover {
+    border-color: var(--color-ter);
+    background: var(--color-qua);
+    color: var(--color-pri);
+}
+
+.menu-link:focus-visible {
+    outline: 3px solid var(--color-sec);
+    outline-offset: 2px;
+}
+
+/* Página atual: preenchido, impossível confundir */
+.menu-link-ativo,
+.menu-link-ativo:hover {
+    background: var(--color-pri);
+    border-color: var(--color-pri);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(141, 6, 6, 0.35);
+}
+
+.menu-link-ativo .selo-pendentes {
+    background: #ffffff;
+    color: var(--color-pri);
+}
+
+/* Celular: logo, busca e saudação empilhados e centrados;
+   menu em grade 2x2 compacta, sem rolagem lateral */
+@media (max-width: 820px) {
+    .menu-topo {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 10px;
+    }
+
+    .logo-link {
+        justify-self: center;
+    }
+
+    .logo-link img {
+        width: min(260px, 82vw);
+    }
+
+    .menu-topo .search-form {
+        width: min(440px, 100%);
+    }
+
+    .area-usuario {
+        justify-self: center;
+    }
+
+    .menu-principal ul {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .menu-principal li {
+        display: flex;
+    }
+
+    /* Ímpar (ex.: visitante, 3 itens): o último ocupa a linha toda */
+    .menu-principal li:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .menu-link {
+        flex: 1;
+        padding: 10px 8px;
+        font-size: 15px;
+    }
 }
