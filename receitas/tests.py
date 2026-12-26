@@ -973,3 +973,30 @@ class ImpressaoSemPaginaVaziaTests(ReceitasTestCase):
         self.assertIn('height: auto !important', impressao)
         self.assertIn('html, body', impressao)
         self.assertIn('main, .pagina-receita', impressao)
+
+
+class CacheEstaticosTests(ReceitasTestCase):
+    """Deploy tem que aparecer no celular sem limpar cache.
+
+    Causa do botão 'aceso' que não sumia: CSS/JS com o mesmo nome de
+    sempre — o navegador reusava a versão antiga do cache.
+    """
+
+    def test_estaticos_com_hash_no_nome(self):
+        from django.conf import settings
+        backend = settings.STORAGES['staticfiles']['BACKEND']
+        self.assertEqual(backend, 'config.storage.VersionedStaticFilesStorage')
+
+    def test_html_sempre_revalidado(self):
+        resposta = self.client.get('/')
+        self.assertEqual(resposta.headers.get('Cache-Control'), 'no-cache')
+
+    def test_sem_static_com_ponto_barra(self):
+        # {% static './css/x.css' %} fura o manifesto de hashes e gera
+        # endereço de arquivo inexistente (site sem estilo em produção)
+        import pathlib
+        from django.conf import settings
+        for template in pathlib.Path(settings.BASE_DIR, 'templates').rglob('*.html'):
+            conteudo = template.read_text(encoding='utf-8')
+            self.assertNotIn("static './", conteudo, str(template))
+            self.assertNotIn('static "./', conteudo, str(template))

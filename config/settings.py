@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'config.middleware.HtmlNoCacheMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -130,6 +131,17 @@ STATICFILES_DIRS = [
     BASE_DIR / 'templates/static'
 ]
 STATIC_ROOT = BASE_DIR / 'static'
+
+# CSS/JS/imagens com hash no nome: depois de um deploy o celular baixa
+# a versão nova sozinho, sem reusar arquivo antigo do cache.
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'config.storage.VersionedStaticFilesStorage',
+    },
+}
 MEDIA_ROOT = BASE_DIR / 'media'
 MEDIA_URL = '/media/'
 
