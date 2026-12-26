@@ -104,7 +104,9 @@ p.link {
     font-weight: 400;
 }
 
-.link a:hover,
+@media (hover: hover) and (pointer: fine) {
+    .link a:hover { color: var(--color-sec); }
+}
 .link a:focus-visible {
     color: var(--color-sec);
 }

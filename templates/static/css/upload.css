@@ -24,11 +24,13 @@
     outline: none;
 }
 
-.file-upload-btn:hover {
-    background: var(--btn-color-hover);
-    color: #ffffff;
-    transition: all .2s ease;
-    cursor: pointer;
+@media (hover: hover) and (pointer: fine) {
+    .file-upload-btn:hover {
+        background: var(--btn-color-hover);
+        color: #ffffff;
+        transition: all .2s ease;
+        cursor: pointer;
+    }
 }
 
 .file-upload-btn:active {
@@ -58,10 +60,15 @@
     position: relative;
 }
 
-.image-dropping,
-.image-upload-wrap:hover {
+.image-dropping {
     background-color: var(--color-qui);
     border: 2px dashed var(--color-ter);
+}
+@media (hover: hover) and (pointer: fine) {
+    .image-upload-wrap:hover {
+        background-color: var(--color-qui);
+        border: 2px dashed var(--color-ter);
+    }
 }
 
 .image-title-wrap {
@@ -103,11 +110,13 @@
     font-weight: 700;
 }
 
-.remove-image:hover {
-    background: var(--btn-color-hover);
-    color: #ffffff;
-    transition: all .2s ease;
-    cursor: pointer;
+@media (hover: hover) and (pointer: fine) {
+    .remove-image:hover {
+        background: var(--btn-color-hover);
+        color: #ffffff;
+        transition: all .2s ease;
+        cursor: pointer;
+    }
 }
 
 .remove-image:active {

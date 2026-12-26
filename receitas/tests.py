@@ -888,8 +888,9 @@ class ModoCozinharTests(ReceitasTestCase):
             css = arquivo.read()
         # Hover do toque não gruda no celular (fundo creme de "selecionado")
         self.assertIn('@media (hover: hover) and (pointer: fine)', css)
-        hover = css[css.index('@media (hover: hover)'):]
-        self.assertIn('label:hover', hover[:300])
+        trecho = css[:css.index('label:hover')]
+        self.assertIn('@media (hover: hover) and (pointer: fine)',
+                      trecho[-200:])
         # Fora do modo: sem fundo, sem risco no item marcado
         self.assertIn('.lista-check label { display: inline; '
                       'cursor: default; background: transparent; }', css)
@@ -903,3 +904,72 @@ class ModoCozinharTests(ReceitasTestCase):
             js = arquivo.read()
         self.assertIn('document.activeElement.blur()', js)
         self.assertIn('botaoCozinhar.blur()', js)
+
+
+class BotoesAcesosTests(ReceitasTestCase):
+    """Nenhum botão fica aceso/selecionado depois do toque no celular."""
+
+    def _ler(self, nome):
+        from django.contrib.staticfiles import finders
+        caminho = finders.find(nome)
+        self.assertTrue(caminho, nome)
+        with open(caminho, encoding='utf-8') as arquivo:
+            return arquivo.read()
+
+    def test_todo_hover_so_com_mouse(self):
+        # Causa do botão laranja grudado: :hover fora de media de mouse.
+        # Vale para menu, chips, ações, estrelas, editar/excluir,
+        # moderação, minhas, formulários, login, paginação, voltar,
+        # sair, busca e painel de imprimir (todos usam estas classes).
+        for nome in ('css/btn.css', 'css/style.css', 'css/melhorias.css',
+                     'css/login.css', 'css/upload.css'):
+            css = self._ler(nome)
+            for linha in css.splitlines():
+                if ':hover' in linha and '{' in linha:
+                    self.assertTrue(
+                        linha.startswith('    '),
+                        f'{nome}: hover fora da media de mouse: {linha}')
+
+    def test_modo_cozinhar_ligado_explicito_e_desligado_normal(self):
+        css = self._ler('css/melhorias.css')
+        self.assertIn('#botao-cozinhar[aria-pressed="true"]', css)
+        bloco = css[css.index('#botao-cozinhar[aria-pressed="true"]'):]
+        self.assertIn('background-color: var(--color-sec)',
+                      bloco[:bloco.index('}')])
+        # Desligado não tem regra própria: volta ao .btn-sec normal
+        self.assertNotIn('#botao-cozinhar[aria-pressed="false"]', css)
+
+    def test_foco_teclado_visivel_sem_pintar_fundo(self):
+        btn = self._ler('css/btn.css')
+        for seletor in ('.btn-primary:focus-visible',
+                        '.btn-sec:focus-visible'):
+            bloco = btn[btn.index(seletor):]
+            bloco = bloco[:bloco.index('}')]
+            self.assertIn('outline: 3px solid', bloco)
+            self.assertNotIn('background', bloco)
+
+    def test_js_tira_foco_so_de_toque_clique(self):
+        js = self._ler('js/script.js')
+        # Clique de teclado (detail 0) mantém o foco visível
+        self.assertIn('if (!evento.detail) return;', js)
+        self.assertIn("evento.target.closest(", js)
+        for seletor in ('button', '.chip', '.menu-link', '.botao-voltar',
+                        '.pagina-botao', '.avaliacao-botao', '.botao-sair'):
+            self.assertIn(seletor, js)
+        self.assertIn('el.blur()', js)
+
+
+class ImpressaoSemPaginaVaziaTests(ReceitasTestCase):
+    """Receita pequena imprime em 1 página, sem 2ª página em branco."""
+
+    def test_print_sem_altura_residual_de_tela(self):
+        from django.contrib.staticfiles import finders
+        caminho = finders.find('css/melhorias.css')
+        with open(caminho, encoding='utf-8') as arquivo:
+            css = arquivo.read()
+        impressao = css[css.index('@media print'):]
+        # body/main min-height 100vh da tela não vale na impressão
+        self.assertIn('min-height: 0 !important', impressao)
+        self.assertIn('height: auto !important', impressao)
+        self.assertIn('html, body', impressao)
+        self.assertIn('main, .pagina-receita', impressao)

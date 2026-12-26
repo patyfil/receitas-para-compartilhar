@@ -62,8 +62,8 @@ a.links_pg {
     font-weight: bold;
 }
 
-a:hover {
-    color: var(--color-sec);
+@media (hover: hover) and (pointer: fine) {
+    a:hover { color: var(--color-sec); }
 }
 
 .links_menu.active {
@@ -130,10 +130,12 @@ header {
     font-weight: 500;
 }
 
-.menu2 a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 4px;
-    text-underline-offset: 12px;
+@media (hover: hover) and (pointer: fine) {
+    .menu2 a:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 4px;
+        text-underline-offset: 12px;
+    }
 }
 
 .search-form {
@@ -163,8 +165,8 @@ button.search-button {
     color: var(--color-ter);
 }
 
-.lupa:hover {
-    color: var(--btn-color-hover);
+@media (hover: hover) and (pointer: fine) {
+    .lupa:hover { color: var(--btn-color-hover); }
 }
 
 form input {

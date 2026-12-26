@@ -83,6 +83,17 @@
         }
     }
 
+    /* Botão tocado/clicado não fica "aceso": tira o foco depois do toque.
+       Clique de teclado tem detail 0 e mantém o foco visível. */
+    document.addEventListener('click', function (evento) {
+        if (!evento.detail) return;
+        var el = evento.target.closest(
+            'button, .btn-sec, .btn-terc, .btn-primary, .chip, .menu-link,' +
+            ' .botao-voltar, .pagina-botao, .botao-rejeitar, .botao-sair,' +
+            ' .avaliacao-botao, .foto-botao');
+        if (el) setTimeout(function () { el.blur(); }, 0);
+    });
+
     /* Imprimir a receita: com foto pequena ou sem foto (economiza tinta) */
     var botaoImprimir = document.getElementById('botao-imprimir');
     var opcoesImprimir = document.getElementById('opcoes-imprimir');
@@ -96,21 +107,23 @@
         document.body.classList.remove('imprimir-sem-foto');
     });
     if (botaoImprimir) {
-        botaoImprimir.addEventListener('click', function () {
+        botaoImprimir.addEventListener('click', function (evento) {
             if (!opcoesImprimir) { imprimir(false); return; }
             var abrir = opcoesImprimir.hidden;
             opcoesImprimir.hidden = !abrir;
             botaoImprimir.setAttribute('aria-expanded', String(abrir));
-            if (abrir) document.getElementById('imprimir-com-foto').focus();
+            if (abrir && !evento.detail) {
+                document.getElementById('imprimir-com-foto').focus();
+            }
         });
     }
     if (opcoesImprimir) {
         document.getElementById('imprimir-com-foto').addEventListener('click', function () { imprimir(false); });
         document.getElementById('imprimir-sem-foto').addEventListener('click', function () { imprimir(true); });
-        document.getElementById('imprimir-cancelar').addEventListener('click', function () {
+        document.getElementById('imprimir-cancelar').addEventListener('click', function (evento) {
             opcoesImprimir.hidden = true;
             botaoImprimir.setAttribute('aria-expanded', 'false');
-            botaoImprimir.focus();
+            if (!evento.detail) botaoImprimir.focus();
         });
     }
 
@@ -152,7 +165,7 @@
         if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
     }
     if (botaoCozinhar) {
-        botaoCozinhar.addEventListener('click', function () {
+        botaoCozinhar.addEventListener('click', function (evento) {
             var ligado = document.body.classList.toggle('modo-cozinhar');
             botaoCozinhar.setAttribute('aria-pressed', String(ligado));
             botaoCozinhar.textContent = ligado ? 'Sair do modo cozinhar' : 'Modo cozinhar';
@@ -161,12 +174,13 @@
                 pedirWakeLock();
             } else {
                 soltarWakeLock();
-                /* Sai sem nenhum destaque: tira o foco do item marcado */
+                /* Sai sem nenhum destaque: tira o foco do item marcado.
+                   Pelo teclado (detail 0) o foco fica no botão. */
                 if (document.activeElement &&
                         document.activeElement !== botaoCozinhar) {
                     document.activeElement.blur();
                 }
-                botaoCozinhar.blur();
+                if (evento.detail) botaoCozinhar.blur();
             }
         });
         document.addEventListener('visibilitychange', function () {

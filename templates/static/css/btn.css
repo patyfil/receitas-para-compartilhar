@@ -88,10 +88,17 @@ input:checked+.slider:before {
     top: -1px;
 }
 
-.btn-primary:hover,
+/* Hover só com mouse: no celular o hover do toque gruda e o botão
+   fica "aceso" (laranja) depois de tocar, ex.: Modo cozinhar */
+@media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+        background: var(--btn-color-hover);
+        color: #ffffff;
+    }
+}
 .btn-primary:focus-visible {
-    background: var(--btn-color-hover);
-    color: #ffffff;
+    outline: 3px solid var(--color-sec);
+    outline-offset: 2px;
 }
 
 .btn-primary:active {
@@ -124,10 +131,16 @@ input:checked+.slider:before {
     color: #fdfdfd;
 }
 
-.btn-sec:hover, .btn-terc:hover,
+@media (hover: hover) and (pointer: fine) {
+    .btn-sec:hover, .btn-terc:hover {
+        background-color: var(--btn-color-hover);
+        color: #ffffff;
+        cursor: pointer;
+    }
+}
 .btn-sec:focus-visible, .btn-terc:focus-visible {
-    background-color: var(--btn-color-hover);
-    color: #ffffff;
+    outline: 3px solid var(--color-sec);
+    outline-offset: 2px;
     cursor: pointer;
 }
 

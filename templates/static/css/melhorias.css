@@ -94,10 +94,12 @@
     background: var(--color-qui);
 }
 
-.chip:hover {
-    border-color: var(--color-ter);
-    background: var(--color-qua);
-    color: var(--color-pri);
+@media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+        border-color: var(--color-ter);
+        background: var(--color-qua);
+        color: var(--color-pri);
+    }
 }
 
 .chip:focus-visible {
@@ -111,10 +113,15 @@
     color: #ffffff;
 }
 
-.chip-ativo:hover,
+@media (hover: hover) and (pointer: fine) {
+    .chip-ativo:hover {
+        background: var(--color-pri);
+        color: #ffffff;
+    }
+}
 .chip-ativo:focus-visible {
-    background: var(--color-pri);
-    color: #ffffff;
+    outline: 3px solid var(--color-sec);
+    outline-offset: 2px;
 }
 
 .resultado-busca {
@@ -331,10 +338,15 @@
     font-weight: bold;
 }
 
-.botao-rejeitar:hover,
+@media (hover: hover) and (pointer: fine) {
+    .botao-rejeitar:hover {
+        background: #f8d7da;
+        color: #58151c;
+    }
+}
 .botao-rejeitar:focus-visible {
-    background: #f8d7da;
-    color: #58151c;
+    outline: 3px solid var(--color-sec);
+    outline-offset: 2px;
 }
 
 .titulo-secao {
@@ -545,9 +557,11 @@ header.cabecalho {
     background: #ffffff;
 }
 
-.botao-sair:hover {
-    border-color: var(--color-sec);
-    color: var(--color-sec);
+@media (hover: hover) and (pointer: fine) {
+    .botao-sair:hover {
+        border-color: var(--color-sec);
+        color: var(--color-sec);
+    }
 }
 
 .botao-sair:focus-visible {
@@ -588,10 +602,12 @@ header.cabecalho {
     white-space: nowrap;
 }
 
-.menu-link:hover {
-    border-color: var(--color-ter);
-    background: var(--color-qua);
-    color: var(--color-pri);
+@media (hover: hover) and (pointer: fine) {
+    .menu-link:hover {
+        border-color: var(--color-ter);
+        background: var(--color-qua);
+        color: var(--color-pri);
+    }
 }
 
 .menu-link:focus-visible {
@@ -600,12 +616,18 @@ header.cabecalho {
 }
 
 /* Página atual: preenchido, impossível confundir */
-.menu-link-ativo,
-.menu-link-ativo:hover {
+.menu-link-ativo {
     background: var(--color-pri);
     border-color: var(--color-pri);
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(141, 6, 6, 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+    .menu-link-ativo:hover {
+        background: var(--color-pri);
+        border-color: var(--color-pri);
+        color: #ffffff;
+    }
 }
 
 .menu-link-ativo .selo-pendentes {
@@ -1112,7 +1134,9 @@ form#form-cadastro {
     font-weight: 600;
     text-decoration: none;
 }
-.botao-voltar:hover { background: var(--color-qua); color: var(--color-pri); }
+@media (hover: hover) and (pointer: fine) {
+    .botao-voltar:hover { background: var(--color-qua); color: var(--color-pri); }
+}
 
 /* Cartão enxuto, foto e título clicáveis */
 .receita { display: flex; flex-direction: column; overflow: hidden; }
@@ -1125,7 +1149,9 @@ form#form-cadastro {
 }
 .receita__titulo { font-size: 20px; line-height: 1.3; }
 .receita__titulo a { color: var(--color-pri); text-decoration: none; }
-.receita__titulo a:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+    .receita__titulo a:hover { text-decoration: underline; }
+}
 .card__meta { color: var(--cinza-medio); font-size: 14px; }
 .ver-receita-botao {
     display: inline-flex;
@@ -1148,7 +1174,9 @@ form#form-cadastro {
     border-radius: 999px;
     background: var(--color-qui);
 }
-.pagina-botao:hover { background: var(--color-qua); color: var(--color-pri); }
+@media (hover: hover) and (pointer: fine) {
+    .pagina-botao:hover { background: var(--color-qua); color: var(--color-pri); }
+}
 .pagination .current { color: var(--cinza-escuro); font-weight: 600; }
 
 /* Detalhe: ações, foto e listas de verdade */
@@ -1201,6 +1229,14 @@ ol.lista-check { list-style: decimal; }
 .lista-check input:checked + span {
     text-decoration: none;
     color: inherit;
+}
+
+/* Botão Modo cozinhar ligado: laranja de propósito, só enquanto ligado.
+   Desligado volta ao vermelho normal na hora, sem hover grudado. */
+#botao-cozinhar[aria-pressed="true"] {
+    background-color: var(--color-sec);
+    color: #ffffff;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.35);
 }
 
 /* Modo cozinhar: letra maior + checklist */
@@ -1417,7 +1453,9 @@ body.modo-cozinhar .lista-check li { list-style: none; margin-left: 0; }
     line-height: 1;
     cursor: pointer;
 }
-.avaliacao-botao:hover { border-color: var(--color-sec); color: #92400E; }
+@media (hover: hover) and (pointer: fine) {
+    .avaliacao-botao:hover { border-color: var(--color-sec); color: #92400E; }
+}
 .avaliacao-botao:focus-visible { outline: 3px solid var(--color-sec); outline-offset: 2px; }
 .avaliacao-botao-ativo { color: #92400E; background: #FFF4E5; border-color: #92400E; }
 .form-sair { display: inline-flex; margin: 0; }
@@ -1492,6 +1530,13 @@ button.botao-sair { background: transparent; font: inherit; cursor: pointer; }
     cursor: pointer;
 }
 
+/* Toque no celular não deixa marca de seleção nos botões/links-botão */
+button, .chip, .menu-link, .botao-voltar, .pagina-botao,
+.btn-sec, .btn-terc, .btn-primary, .botao-rejeitar, .botao-sair,
+.avaliacao-botao, .eye-button, .foto-botao {
+    -webkit-tap-highlight-color: transparent;
+}
+
 /* Botões uniformes: mesma fonte, tamanho e peso em todos os conjuntos
    (link e <button> lado a lado não podem diferir, ex.: Editar/Excluir) */
 button, input, select, textarea { font-family: inherit; }
@@ -1512,8 +1557,23 @@ button, input, select, textarea { font-family: inherit; }
 @media print {
     header.cabecalho, footer, .nao-imprimir, .voltar-linha,
     .pagination, .alert, .avaliacao, .status-receita { display: none !important; }
+    /* Sem altura residual: body/main têm min-height de tela (100vh) que,
+       na impressão, empurrava uma 2ª página vazia */
+    html, body, body.modo-cozinhar {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
     body, body.modo-cozinhar { color: #000; background: #fff; font-size: 15px; }
-    main, .pagina-receita { padding: 0 !important; margin: 0 !important; }
+    main, .pagina-receita {
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    #conteudo-receita > :last-child,
+    .lista-check li:last-child { margin-bottom: 0 !important; }
     .titulo-receita { padding: 0; text-align: center; }
     .titulo-receita h1 { font-size: 28px; line-height: 1.15; margin: 0; padding: 0; }
     .subtitulo-receita { font-size: 14px; line-height: 1.4; margin: 4px 0 0; }
