@@ -104,8 +104,17 @@ p.link {
     font-weight: 400;
 }
 
-.link a:hover {
+.link a:hover,
+.link a:focus-visible {
     color: var(--color-sec);
+}
+
+.link a:visited {
+    color: var(--color-pri);
+}
+
+.link a:active {
+    color: #620404;
 }
 
 .cadastro {

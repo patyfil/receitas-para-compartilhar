@@ -1,4 +1,5 @@
 import json
+import re
 import unicodedata
 from xml.sax.saxutils import escape as xml_escape
 
@@ -29,6 +30,23 @@ def normalizar(texto):
     """Minúsculas e sem acentos, para a busca achar 'salmao' em 'Salmão'."""
     texto = unicodedata.normalize('NFKD', str(texto or ''))
     return ''.join(c for c in texto if not unicodedata.combining(c)).lower()
+
+
+# Marcador de lista que a pessoa já escreveu no texto ("- Alface", "1. Lave").
+# A página já mostra marcador próprio (<ul>/<ol>), então o do texto sai na
+# exibição para não duplicar ("• - Alface", "1. 1. Lave"). Quantidade no
+# início ("2 ovos", "1,5 xícara") não é marcador e fica.
+_MARCADOR_INICIAL = re.compile(
+    r'^(?:[-–—*]\s+|•\s*|\d{1,3}\s*[.)]\s+)')
+
+
+def linhas_sem_marcador(texto):
+    linhas = []
+    for linha in str(texto or '').splitlines():
+        linha = _MARCADOR_INICIAL.sub('', linha.strip(), count=1).strip()
+        if linha:
+            linhas.append(linha)
+    return linhas
 
 
 def receitas_publicas():
@@ -110,8 +128,8 @@ def receita(request, receitaId):
         if not (request.user.is_staff or request.user == receita_unica.usuario):
             raise Http404('Receita não encontrada.')
 
-    ingredientes = [linha.strip() for linha in receita_unica.ingredientes.splitlines() if linha.strip()]
-    passos = [linha.strip() for linha in receita_unica.modo_preparo.splitlines() if linha.strip()]
+    ingredientes = linhas_sem_marcador(receita_unica.ingredientes)
+    passos = linhas_sem_marcador(receita_unica.modo_preparo)
     # Schema.org Recipe só com dados reais da receita (sem avaliação inventada).
     dados_estruturados = {
         '@context': 'https://schema.org',

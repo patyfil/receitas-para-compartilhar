@@ -24,7 +24,7 @@
       {% endif %}
       <div class="item-receita-corpo">
         <h2 class="item-receita-titulo">{{ receita.titulo }}</h2>
-        <p>Categoria: {{ receita.categoria }}</p>
+        {% if receita.categoria %}<p>Categoria: {{ receita.categoria }}</p>{% endif %}
         {% include 'partials/_infos_receita.html' %}
         {% include 'partials/_status_receita.html' %}
         <div class="acoes-receita">

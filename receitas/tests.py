@@ -667,3 +667,132 @@ class SegurancaTests(ReceitasTestCase):
         existe = self.client.post(url, {'email': 'ninguem@exemplo.com'})
         self.assertEqual(existe.status_code, 302)
         self.assertIn('enviado', existe.url)
+
+
+class BotoesEAutoriaTests(ReceitasTestCase):
+    """Botão pressionado legível, sem 'por None', sem botão WhatsApp."""
+
+    def receita_sem_autor(self):
+        return models.Receita.objects.create(
+            titulo='Salada Caesar', subtitulo='Clássica',
+            ingredientes='alface', modo_preparo='Monte.',
+            categoria=self.outra_categoria, usuario=None,
+            imagem='receitas/exemplo.jpg', status='aprovada')
+
+    def test_sem_autor_nao_mostra_none(self):
+        receita = self.receita_sem_autor()
+        for url in (reverse('receitas:index'),
+                    reverse('receitas:receita', args=[receita.id])):
+            resposta = self.client.get(url)
+            self.assertNotContains(resposta, 'por None')
+            self.assertNotContains(resposta, '>None<')
+            self.assertContains(resposta, 'Saladas')
+        # Schema.org sem autor inventado
+        detalhe = self.client.get(
+            reverse('receitas:receita', args=[receita.id]))
+        self.assertNotContains(detalhe, '"author"')
+
+    def test_com_autor_mostra_autor(self):
+        receita = self.criar_receita()
+        detalhe = self.client.get(
+            reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(detalhe, 'Massas · por autora')
+        self.assertContains(detalhe, '"author"')
+
+    def test_moderacao_sem_autor_sem_none(self):
+        receita = self.receita_sem_autor()
+        receita.status = 'pendente'
+        receita.save()
+        self.client.force_login(self.staff)
+        resposta = self.client.get(reverse('receitas:moderacao'))
+        self.assertNotContains(resposta, 'Enviada por: None')
+        self.assertContains(resposta, 'Categoria: Saladas')
+
+    def test_detalhe_sem_botao_whatsapp_mas_compartilhar_fica(self):
+        receita = self.criar_receita()
+        resposta = self.client.get(
+            reverse('receitas:receita', args=[receita.id]))
+        self.assertNotContains(resposta, 'wa.me/?text=')
+        self.assertContains(resposta, 'id="botao-compartilhar"')
+        self.assertContains(resposta, 'id="botao-imprimir"')
+        self.assertContains(resposta, 'id="botao-cozinhar"')
+        # Rodapé mantém o WhatsApp de contato da Patrícia
+        self.assertContains(resposta, 'https://wa.me/5548984260040')
+
+    def test_estados_dos_botoes_texto_legivel(self):
+        from django.contrib.staticfiles import finders
+        css = ''
+        for nome in ('css/btn.css', 'css/melhorias.css', 'css/login.css'):
+            caminho = finders.find(nome)
+            self.assertTrue(caminho, nome)
+            with open(caminho, encoding='utf-8') as arquivo:
+                css += arquivo.read()
+        # Todo botão/link-botão tem cor de texto explícita nos estados
+        for seletor in ('.btn-sec:hover', '.btn-sec:active',
+                        '.btn-sec:visited', '.btn-primary:active',
+                        '.chip:active', '.chip-ativo:active',
+                        '.menu-link:active', '.menu-link-ativo:active',
+                        '.botao-voltar:active', '.pagina-botao:active',
+                        '.botao-rejeitar:active', '.botao-sair:active',
+                        '.avaliacao-botao:active'):
+            self.assertIn(seletor, css)
+        # Contraste AA dos pares usados nos estados pressionados
+        def luminancia(hexa):
+            canais = [int(hexa[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            canais = [c / 12.92 if c <= 0.03928
+                      else ((c + 0.055) / 1.055) ** 2.4 for c in canais]
+            return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
+
+        def contraste(frente, fundo):
+            l1, l2 = luminancia(frente), luminancia(fundo)
+            return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+
+        for frente, fundo in (('ffffff', 'ce3217'), ('ffffff', '620404'),
+                              ('8D0606', 'E5DFD3'), ('58151c', 'f1aeb5'),
+                              ('92400E', 'FFF4E5')):
+            self.assertGreaterEqual(contraste(frente, fundo), 4.5,
+                                    f'{frente} sobre {fundo}')
+
+
+class MarcadorDuplicadoTests(ReceitasTestCase):
+    """Texto guardado com '- '/'1. ' não duplica o marcador da lista."""
+
+    def test_remove_marcador_inicial_sem_mexer_em_quantidade(self):
+        from .views import linhas_sem_marcador
+        self.assertEqual(
+            linhas_sem_marcador('- Alface\n– Croutons\n• Molho\n* Queijo'),
+            ['Alface', 'Croutons', 'Molho', 'Queijo'])
+        self.assertEqual(
+            linhas_sem_marcador('1. Lave as folhas\n2) Monte a salada'),
+            ['Lave as folhas', 'Monte a salada'])
+        # Quantidade no início não é marcador
+        self.assertEqual(
+            linhas_sem_marcador('2 ovos\n1,5 xícara de leite\n500 g de farinha'),
+            ['2 ovos', '1,5 xícara de leite', '500 g de farinha'])
+
+    def test_detalhe_e_schema_sem_marcador_duplicado(self):
+        receita = self.criar_receita(
+            ingredientes='- Alface\n2 ovos',
+            modo_preparo='1. Lave as folhas\n2. Monte a salada')
+        resposta = self.client.get(
+            reverse('receitas:receita', args=[receita.id]))
+        self.assertNotContains(resposta, '- Alface')
+        self.assertNotContains(resposta, '1. Lave')
+        self.assertContains(resposta, 'Alface')
+        self.assertContains(resposta, '2 ovos')
+        self.assertContains(resposta, 'Lave as folhas')
+        # Conteúdo guardado não muda
+        receita.refresh_from_db()
+        self.assertEqual(receita.ingredientes, '- Alface\n2 ovos')
+
+
+class Pagina404Tests(ReceitasTestCase):
+    def test_404_amigavel(self):
+        from django.test import Client, override_settings
+        with override_settings(DEBUG=False):
+            resposta = Client(raise_request_exception=False).get(
+                '/pagina-que-nao-existe/')
+        self.assertEqual(resposta.status_code, 404)
+        self.assertContains(resposta, 'Página não encontrada',
+                            status_code=404)
+        self.assertContains(resposta, 'Ver as receitas', status_code=404)

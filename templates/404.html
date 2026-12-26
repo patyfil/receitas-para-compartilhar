@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Página não encontrada · Receitas para compartilhar{% endblock %}
+
+{% block content %}
+<main>
+  <div class="titulo">
+    <h1>Página não encontrada</h1>
+    <h2>Esse endereço não existe ou a receita saiu do site.</h2>
+  </div>
+  <div class="sem-resultados">
+    <p>Confira o endereço ou volte para ver as receitas.</p>
+    <a class="btn-sec sem-resultados-botao" href="{% url 'receitas:index' %}">Ver as receitas</a>
+  </div>
+</main>
+{% endblock %}

@@ -57,7 +57,7 @@
         <h2 class="receita__titulo">
           <a href="{% url 'receitas:receita' receita.id %}">{{ receita.titulo }}</a>
         </h2>
-        <p class="card__meta">{{ receita.categoria }} · por {{ receita.usuario }}</p>
+        {% if receita.categoria or receita.usuario %}<p class="card__meta">{% if receita.categoria %}{{ receita.categoria }}{% endif %}{% if receita.categoria and receita.usuario %} · {% endif %}{% if receita.usuario %}por {{ receita.usuario }}{% endif %}</p>{% endif %}
         {% if receita.avaliacao_total %}{% include 'partials/_estrelas.html' %}{% else %}<p class="avaliacao-vazia avaliacao-vazia-cartao">Seja a primeira pessoa a avaliar</p>{% endif %}
         {% include 'partials/_infos_receita.html' %}
         <p class="receita__descricao">{{ receita.subtitulo }}</p>

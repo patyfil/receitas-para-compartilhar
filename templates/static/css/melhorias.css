@@ -297,20 +297,25 @@
 }
 
 .acoes-receita {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 8px;
     margin-top: 10px;
 }
 
 .acoes-receita form {
+    display: contents;
     margin: 0;
 }
 
 .botao-grande {
-    min-height: 52px;
-    padding: 12px 26px;
-    font-size: 17px;
+    width: 100%;
+    height: 100%;
+    min-height: 48px;
+    padding: 10px 8px;
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: center;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
@@ -890,17 +895,18 @@ h3.categoria-receita {
 /* Botões Editar/Excluir e Salvar/Cancelar:
    antes margin 40px + 60px por botão estourava o celular */
 .div-btn-receita-edicao {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     gap: var(--espaco-2);
     margin: var(--espaco-4) 0 0;
 }
 
 button.btn-sec.btn-receita-edicao {
     margin: 0;
+    width: 100%;
+    height: 100%;
     min-height: 48px;
-    padding: 12px 24px;
+    padding: 10px 8px;
 }
 
 /* Formulários de cadastrar/editar receita */
@@ -1151,22 +1157,30 @@ form#form-cadastro {
 .acoes-detalhe {
     width: min(730px, calc(100% - 32px));
     margin: 0 auto 24px;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    align-items: center;
 }
 .acao-detalhe {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 48px;
-    padding: 12px 18px;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding: 8px 6px;
+    text-align: center;
+    line-height: 1.2;
     text-decoration: none;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 14px;
 }
-.compartilhar-feedback { color: var(--color-pri); font-weight: 600; }
+.compartilhar-feedback {
+    grid-column: 1 / -1;
+    color: var(--color-pri);
+    font-weight: 600;
+}
+.compartilhar-feedback:empty { display: none; }
 .dica-cozinhar {
     width: min(730px, calc(100% - 32px));
     margin: 0 auto 16px;
@@ -1248,8 +1262,11 @@ a.btn-receita-edicao {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 100%;
     min-height: 48px;
-    padding: 12px 24px;
+    padding: 10px 8px;
+    text-align: center;
     text-decoration: none;
 }
 
@@ -1404,3 +1421,41 @@ body.modo-cozinhar .lista-check li { list-style: none; margin-left: 0; }
 .avaliacao-botao-ativo { color: #92400E; background: #FFF4E5; border-color: #92400E; }
 .form-sair { display: inline-flex; margin: 0; }
 button.botao-sair { background: transparent; font: inherit; cursor: pointer; }
+
+/* Estados dos botões/links-botão: texto sempre legível (AA) ao tocar,
+   passar o mouse, focar ou já ter visitado. O a:hover global não pode
+   pintar o texto da cor do fundo. */
+.chip:visited, .menu-link:visited, .botao-voltar:visited,
+.pagina-botao:visited { color: var(--color-pri); }
+.chip:active, .menu-link:active, .botao-voltar:active,
+.pagina-botao:active {
+    background: var(--color-qua);
+    border-color: var(--color-sec);
+    color: var(--color-pri);
+}
+.chip-ativo:visited, .menu-link-ativo:visited { color: #ffffff; }
+.chip-ativo:active, .menu-link-ativo:active,
+.chip-ativo:focus-visible, .menu-link-ativo:focus-visible {
+    background: #620404;
+    border-color: #620404;
+    color: #ffffff;
+}
+.pagina-botao { color: var(--color-pri); }
+.botao-rejeitar:visited { color: var(--color-sec); }
+.botao-rejeitar:active {
+    background: #f1aeb5;
+    color: #58151c;
+}
+.botao-sair:active {
+    background: var(--color-qua);
+    border-color: var(--color-sec);
+    color: var(--color-pri);
+}
+.avaliacao-botao:active {
+    background: #FFF4E5;
+    border-color: #92400E;
+    color: #92400E;
+}
+.receita__titulo a:visited { color: var(--color-pri); }
+.receita__titulo a:active { color: #620404; }
+.resultado-busca a:visited { color: var(--color-pri); }

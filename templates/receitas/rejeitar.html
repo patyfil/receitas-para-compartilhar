@@ -13,7 +13,7 @@
     <img src="{{ receita.imagem.url }}" alt="{{ receita.titulo }}">
     {% endif %}
     <p><strong>{{ receita.titulo }}</strong> — {{ receita.subtitulo }}</p>
-    <p>Categoria: {{ receita.categoria }} · Enviada por: {{ receita.usuario }}</p>
+    {% if receita.categoria or receita.usuario %}<p>{% if receita.categoria %}Categoria: {{ receita.categoria }}{% endif %}{% if receita.categoria and receita.usuario %} · {% endif %}{% if receita.usuario %}Enviada por: {{ receita.usuario }}{% endif %}</p>{% endif %}
     <p>A receita sai do site, mas <strong>não é apagada</strong>:
       quem enviou pode corrigir e enviar de novo para aprovação.</p>
 

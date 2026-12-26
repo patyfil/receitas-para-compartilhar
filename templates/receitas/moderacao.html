@@ -26,7 +26,7 @@
       <div class="item-receita-corpo">
         <h3>{{ receita.titulo }}</h3>
         <p>{{ receita.subtitulo }}</p>
-        <p>Categoria: {{ receita.categoria }} · Enviada por: {{ receita.usuario }}</p>
+        {% if receita.categoria or receita.usuario %}<p>{% if receita.categoria %}Categoria: {{ receita.categoria }}{% endif %}{% if receita.categoria and receita.usuario %} · {% endif %}{% if receita.usuario %}Enviada por: {{ receita.usuario }}{% endif %}</p>{% endif %}
         {% include 'partials/_infos_receita.html' %}
         <div class="acoes-receita">
           <a class="btn-sec botao-grande" href="{% url 'receitas:receita' receita.id %}">Ver receita</a>
@@ -57,7 +57,7 @@
       {% endif %}
       <div class="item-receita-corpo">
         <h3>{{ receita.titulo }}</h3>
-        <p>Categoria: {{ receita.categoria }} · Enviada por: {{ receita.usuario }}</p>
+        {% if receita.categoria or receita.usuario %}<p>{% if receita.categoria %}Categoria: {{ receita.categoria }}{% endif %}{% if receita.categoria and receita.usuario %} · {% endif %}{% if receita.usuario %}Enviada por: {{ receita.usuario }}{% endif %}</p>{% endif %}
         {% include 'partials/_status_receita.html' %}
         <div class="acoes-receita">
           <a class="btn-sec botao-grande" href="{% url 'receitas:receita' receita.id %}">Ver receita</a>

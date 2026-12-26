@@ -83,41 +83,20 @@ input:checked+.slider:before {
     box-shadow: 0 15px 25px -4px rgba(0, 0, 0, 0.5), inset 0 -3px 4px -1px rgba(0, 0, 0, 0.2), 0 -10px 15px -1px rgba(255, 255, 255, 0.6), inset 0 3px 4px -1px rgba(255, 255, 255, 0.2), inset 0 0 5px 1px rgba(255, 255, 255, 0.8), inset 0 20px 30px 0 rgba(255, 255, 255, 0.2);
 }
 
-.gradient {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    left: 0;
-    top: 0;
-    border-radius: 0.6em;
-    margin-top: -0.25em;
-    background-image: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.3));
-}
-
 .label {
     position: relative;
     top: -1px;
 }
 
-.transition {
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    transition-duration: 500ms;
-    background-color: var(--btn-color-hover);
-    border-radius: 9999px;
-    width: 0;
-    height: 0;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-}
-
-.btn-primary:hover .transition {
-    width: 14em;
-    height: 14em;
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    background: var(--btn-color-hover);
+    color: #ffffff;
 }
 
 .btn-primary:active {
+    background: #620404;
+    color: #ffffff;
     transform: scale(0.97);
 }
 
@@ -141,10 +120,20 @@ input:checked+.slider:before {
     transition: all .1s ease-in-out;
 }
 
-.btn-terc:hover, .btn-sec:hover {
-    /* background: #620404; */
+.btn-sec:visited, .btn-terc:visited {
+    color: #fdfdfd;
+}
+
+.btn-sec:hover, .btn-terc:hover,
+.btn-sec:focus-visible, .btn-terc:focus-visible {
     background-color: var(--btn-color-hover);
+    color: #ffffff;
     cursor: pointer;
+}
+
+.btn-sec:active, .btn-terc:active {
+    background-color: #620404;
+    color: #ffffff;
 }
 
 .div-btn-receita-edicao {
