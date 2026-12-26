@@ -392,18 +392,22 @@ class AuditoriaUxTests(ReceitasTestCase):
         self.assertContains(resposta, 'mailto:patyfil@gmail.com')
         self.assertContains(resposta, 'https://wa.me/5548984260040')
         self.assertContains(resposta, 'https://www.instagram.com/laboratorio.maker/')
-        self.assertContains(resposta, '@laboratorio.maker')
+        # só o ícone, sem escrita; o nome fica no aria-label
+        self.assertNotContains(resposta, '<span>@laboratorio.maker</span>')
+        self.assertContains(
+            resposta, 'aria-label="Instagram @laboratorio.maker (abre em nova aba)"')
         # crédito em duas linhas limpas, sem quebra no meio
         self.assertContains(
             resposta, '<span>Desenvolvido por Patrícia Mª de Souza</span>')
         self.assertNotContains(resposta, '· Desenvolvido')
-        # três ícones na mesma linha; só a escrita fica sob o Instagram
+        # três ícones na mesma linha, sem escrita
         conteudo = resposta.content.decode()
         self.assertNotIn('redes-linha', conteudo)
+        self.assertNotIn('instagram-rodape', conteudo)
         self.assertLess(conteudo.index('mailto:patyfil@gmail.com'),
                         conteudo.index('https://wa.me/5548984260040'))
         self.assertLess(conteudo.index('https://wa.me/5548984260040'),
-                        conteudo.index('class="instagram-rodape"'))
+                        conteudo.index('https://www.instagram.com/laboratorio.maker/'))
         self.assertNotContains(resposta, 'seuemail@example.com')
         self.assertNotContains(resposta, 'SEU_NUMERO_DE_TELEFONE')
 

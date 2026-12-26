@@ -1270,12 +1270,9 @@ a.btn-receita-edicao {
     text-decoration: none;
 }
 
-/* Rodapé: três ícones na mesma linha; só a escrita do Instagram
-   fica embaixo do ícone dele, centrada sob ele */
-.redes-sociais { display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
-.redes-sociais a { gap: 8px; color: var(--color-pri); font-weight: 600; text-decoration: none; }
+/* Rodapé: três ícones na mesma linha, alinhados, sem escrita */
+.redes-sociais { display: flex; justify-content: center; align-items: center; gap: 8px; }
 .redes-sociais img { width: 28px; height: 28px; }
-.instagram-rodape { flex-direction: column; min-height: 44px; padding: 8px 12px; text-align: center; }
 
 /* Crédito em duas linhas limpas, sem quebra no meio */
 .copy { text-align: center; }
