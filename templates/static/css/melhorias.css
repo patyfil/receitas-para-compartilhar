@@ -1195,8 +1195,13 @@ form#form-cadastro {
 .lista-check li { margin-bottom: 10px; line-height: 1.6; color: var(--cinza-escuro); }
 ul.lista-check { list-style: disc; }
 ol.lista-check { list-style: decimal; }
-.lista-check label { display: inline; cursor: default; }
+.lista-check label { display: inline; cursor: default; background: transparent; }
 .check-cozinhar { display: none; }
+/* Fora do modo cozinhar nenhum item fica destacado/marcado visualmente */
+.lista-check input:checked + span {
+    text-decoration: none;
+    color: inherit;
+}
 
 /* Modo cozinhar: letra maior + checklist */
 body.modo-cozinhar #conteudo-receita { font-size: 20px; }
@@ -1212,7 +1217,11 @@ body.modo-cozinhar .lista-check label {
     border-radius: 8px;
     cursor: pointer;
 }
-body.modo-cozinhar .lista-check label:hover { background: var(--color-qui); }
+/* Hover só onde há mouse: no celular o hover do toque gruda e o item
+   marcado fica com fundo creme parecendo selecionado */
+@media (hover: hover) and (pointer: fine) {
+    body.modo-cozinhar .lista-check label:hover { background: var(--color-qui); }
+}
 body.modo-cozinhar .check-cozinhar {
     display: block;
     flex: 0 0 auto;

@@ -157,7 +157,17 @@
             botaoCozinhar.setAttribute('aria-pressed', String(ligado));
             botaoCozinhar.textContent = ligado ? 'Sair do modo cozinhar' : 'Modo cozinhar';
             if (dica) dica.hidden = !ligado;
-            if (ligado) pedirWakeLock(); else soltarWakeLock();
+            if (ligado) {
+                pedirWakeLock();
+            } else {
+                soltarWakeLock();
+                /* Sai sem nenhum destaque: tira o foco do item marcado */
+                if (document.activeElement &&
+                        document.activeElement !== botaoCozinhar) {
+                    document.activeElement.blur();
+                }
+                botaoCozinhar.blur();
+            }
         });
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible' &&

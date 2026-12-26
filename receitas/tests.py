@@ -876,3 +876,30 @@ class BotoesUniformesTests(ReceitasTestCase):
         self.assertIn('font-size: 15px', bloco)
         self.assertIn('font-weight: 600', bloco)
         self.assertIn('font-family: inherit', bloco)
+
+
+class ModoCozinharTests(ReceitasTestCase):
+    """Sair do modo cozinhar não deixa item destacado/selecionado."""
+
+    def test_hover_so_com_mouse_e_reset_fora_do_modo(self):
+        from django.contrib.staticfiles import finders
+        caminho = finders.find('css/melhorias.css')
+        with open(caminho, encoding='utf-8') as arquivo:
+            css = arquivo.read()
+        # Hover do toque não gruda no celular (fundo creme de "selecionado")
+        self.assertIn('@media (hover: hover) and (pointer: fine)', css)
+        hover = css[css.index('@media (hover: hover)'):]
+        self.assertIn('label:hover', hover[:300])
+        # Fora do modo: sem fundo, sem risco no item marcado
+        self.assertIn('.lista-check label { display: inline; '
+                      'cursor: default; background: transparent; }', css)
+        self.assertIn('.lista-check input:checked + span {\n'
+                      '    text-decoration: none;', css)
+
+    def test_js_tira_foco_ao_sair_do_modo(self):
+        from django.contrib.staticfiles import finders
+        caminho = finders.find('js/script.js')
+        with open(caminho, encoding='utf-8') as arquivo:
+            js = arquivo.read()
+        self.assertIn('document.activeElement.blur()', js)
+        self.assertIn('botaoCozinhar.blur()', js)
