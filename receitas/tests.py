@@ -811,3 +811,68 @@ class Pagina404Tests(ReceitasTestCase):
         self.assertContains(resposta, 'Página não encontrada',
                             status_code=404)
         self.assertContains(resposta, 'Ver as receitas', status_code=404)
+
+
+class ImpressaoTests(ReceitasTestCase):
+    """Imprimir econômico: foto pequena ou sem foto, sem checkboxes."""
+
+    def test_opcoes_de_impressao_com_foto(self):
+        receita = self.criar_receita()
+        resposta = self.client.get(
+            reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(resposta, 'id="opcoes-imprimir"')
+        self.assertContains(resposta, 'Com foto pequena')
+        self.assertContains(resposta, 'Sem foto')
+        self.assertContains(resposta, 'aria-controls="opcoes-imprimir"')
+
+    def test_sem_foto_imprime_direto_sem_opcoes(self):
+        receita = self.criar_receita(imagem='')
+        resposta = self.client.get(
+            reverse('receitas:receita', args=[receita.id]))
+        self.assertNotContains(resposta, 'id="opcoes-imprimir"')
+        self.assertContains(resposta, 'id="botao-imprimir"')
+
+    def test_css_impressao_compacto_sem_checkbox(self):
+        from django.contrib.staticfiles import finders
+        caminho = finders.find('css/melhorias.css')
+        with open(caminho, encoding='utf-8') as arquivo:
+            css = arquivo.read()
+        impressao = css[css.rindex('@media print'):]
+        # Foto pequena por padrão e opção sem foto
+        self.assertIn('max-height: 200px', impressao)
+        self.assertIn('body.imprimir-sem-foto', impressao)
+        # Checkboxes do modo cozinhar nunca imprimem; listas com marcador
+        self.assertIn('.check-cozinhar', impressao)
+        self.assertIn('display: none !important', impressao)
+        self.assertIn('list-style: disc !important', impressao)
+        self.assertIn('list-style: decimal !important', impressao)
+        self.assertIn('@page', css)
+
+
+class BotoesUniformesTests(ReceitasTestCase):
+    """Editar (link) e Excluir (button) com a mesma fonte/tamanho/peso."""
+
+    def test_detalhe_logada_como_autora_editar_excluir(self):
+        receita = self.criar_receita()
+        self.client.force_login(self.autora)
+        resposta = self.client.get(
+            reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(resposta, '>Editar</a>')
+        self.assertContains(resposta, '>Excluir</button>')
+        self.assertContains(
+            resposta, 'class="btn-sec btn-receita-edicao"', count=2)
+
+    def test_css_botoes_mesma_fonte_tamanho_peso(self):
+        from django.contrib.staticfiles import finders
+        caminho = finders.find('css/melhorias.css')
+        with open(caminho, encoding='utf-8') as arquivo:
+            css = arquivo.read()
+        bloco = css[css.index('/* Botões uniformes'):]
+        bloco = bloco[:bloco.index('/* Impressão limpa')]
+        for seletor in ('.btn-sec', '.botao-grande', '.acao-detalhe',
+                        '.menu-link', '.chip', '.pagina-botao',
+                        '.botao-voltar', '.botao-rejeitar'):
+            self.assertIn(seletor, bloco)
+        self.assertIn('font-size: 15px', bloco)
+        self.assertIn('font-weight: 600', bloco)
+        self.assertIn('font-family: inherit', bloco)

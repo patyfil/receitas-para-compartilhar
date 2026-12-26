@@ -39,12 +39,22 @@
     {% include 'partials/_avaliacao.html' %}
 
     <div class="acoes-detalhe nao-imprimir">
-        <button type="button" class="btn-sec acao-detalhe" id="botao-imprimir">Imprimir</button>
+        <button type="button" class="btn-sec acao-detalhe" id="botao-imprimir"
+                {% if receita.imagem %}aria-expanded="false" aria-controls="opcoes-imprimir"{% endif %}>Imprimir</button>
         <button type="button" class="btn-sec acao-detalhe" id="botao-compartilhar"
                 data-titulo="{{ receita.titulo }}" data-url="{{ request.build_absolute_uri }}">Compartilhar</button>
         <button type="button" class="btn-sec acao-detalhe" id="botao-cozinhar" aria-pressed="false">Modo cozinhar</button>
         <span class="compartilhar-feedback" id="compartilhar-feedback" role="status" aria-live="polite"></span>
     </div>
+    {% if receita.imagem %}
+    <div class="opcoes-imprimir nao-imprimir" id="opcoes-imprimir" hidden
+         role="group" aria-label="Como quer imprimir?">
+        <p>Como quer imprimir?</p>
+        <button type="button" class="btn-sec opcao-imprimir" id="imprimir-com-foto">Com foto pequena</button>
+        <button type="button" class="btn-sec opcao-imprimir" id="imprimir-sem-foto">Sem foto</button>
+        <button type="button" class="opcao-imprimir-cancelar" id="imprimir-cancelar">Cancelar</button>
+    </div>
+    {% endif %}
     <p class="dica-cozinhar nao-imprimir" id="dica-cozinhar" hidden>
         Modo cozinhar ligado: letra maior, marque o que já fez e a tela fica acesa quando o aparelho permite.
         Toque em “Sair do modo cozinhar” para voltar.

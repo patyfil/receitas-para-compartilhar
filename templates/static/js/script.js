@@ -83,10 +83,35 @@
         }
     }
 
-    /* Imprimir a receita */
+    /* Imprimir a receita: com foto pequena ou sem foto (economiza tinta) */
     var botaoImprimir = document.getElementById('botao-imprimir');
+    var opcoesImprimir = document.getElementById('opcoes-imprimir');
+    function imprimir(semFoto) {
+        document.body.classList.toggle('imprimir-sem-foto', semFoto);
+        if (opcoesImprimir) opcoesImprimir.hidden = true;
+        if (botaoImprimir) botaoImprimir.setAttribute('aria-expanded', 'false');
+        window.print();
+    }
+    window.addEventListener('afterprint', function () {
+        document.body.classList.remove('imprimir-sem-foto');
+    });
     if (botaoImprimir) {
-        botaoImprimir.addEventListener('click', function () { window.print(); });
+        botaoImprimir.addEventListener('click', function () {
+            if (!opcoesImprimir) { imprimir(false); return; }
+            var abrir = opcoesImprimir.hidden;
+            opcoesImprimir.hidden = !abrir;
+            botaoImprimir.setAttribute('aria-expanded', String(abrir));
+            if (abrir) document.getElementById('imprimir-com-foto').focus();
+        });
+    }
+    if (opcoesImprimir) {
+        document.getElementById('imprimir-com-foto').addEventListener('click', function () { imprimir(false); });
+        document.getElementById('imprimir-sem-foto').addEventListener('click', function () { imprimir(true); });
+        document.getElementById('imprimir-cancelar').addEventListener('click', function () {
+            opcoesImprimir.hidden = true;
+            botaoImprimir.setAttribute('aria-expanded', 'false');
+            botaoImprimir.focus();
+        });
     }
 
     /* Compartilhar: folha do aparelho quando existe; senão copia o link */
