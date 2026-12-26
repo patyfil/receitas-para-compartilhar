@@ -397,9 +397,12 @@ class AuditoriaUxTests(ReceitasTestCase):
         self.assertContains(
             resposta, '<span>Desenvolvido por Patrícia Mª de Souza</span>')
         self.assertNotContains(resposta, '· Desenvolvido')
-        # e-mail e WhatsApp numa linha; Instagram embaixo
+        # três ícones na mesma linha; só a escrita fica sob o Instagram
         conteudo = resposta.content.decode()
-        self.assertLess(conteudo.index('class="redes-linha"'),
+        self.assertNotIn('redes-linha', conteudo)
+        self.assertLess(conteudo.index('mailto:patyfil@gmail.com'),
+                        conteudo.index('https://wa.me/5548984260040'))
+        self.assertLess(conteudo.index('https://wa.me/5548984260040'),
                         conteudo.index('class="instagram-rodape"'))
         self.assertNotContains(resposta, 'seuemail@example.com')
         self.assertNotContains(resposta, 'SEU_NUMERO_DE_TELEFONE')
