@@ -939,6 +939,19 @@ class BotoesAcesosTests(ReceitasTestCase):
         # Desligado não tem regra própria: volta ao .btn-sec normal
         self.assertNotIn('#botao-cozinhar[aria-pressed="false"]', css)
 
+    def test_feedback_ao_apertar_acende_e_apaga_ao_soltar(self):
+        # Imprimir/Compartilhar pareciam não responder: :active sutil.
+        # Agora acende na hora enquanto aperta; :active não gruda.
+        css = self._ler('css/melhorias.css')
+        bloco = css[css.index('Feedback ao apertar'):]
+        for seletor in ('.acao-detalhe:active', '.btn-sec:active',
+                        '.chip:active', '.menu-link:active',
+                        '.avaliacao-botao:active'):
+            self.assertIn(seletor, bloco)
+        self.assertIn('background: var(--color-sec)', bloco)
+        self.assertIn('transform: scale(0.96)', bloco)
+        self.assertIn('transition-duration: 0s', bloco)
+
     def test_foco_teclado_visivel_sem_pintar_fundo(self):
         btn = self._ler('css/btn.css')
         for seletor in ('.btn-primary:focus-visible',

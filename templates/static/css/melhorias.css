@@ -1551,6 +1551,54 @@ button, input, select, textarea { font-family: inherit; }
     line-height: 1.2;
 }
 
+/* Feedback ao apertar: enquanto o dedo está no botão ele acende na
+   hora (sem transição de entrada) e encolhe um pouco; ao soltar,
+   volta ao normal — :active não gruda como o hover grudava. */
+.btn-primary, .btn-sec, .btn-terc, .botao-grande, .botao-rejeitar,
+.acao-detalhe, .opcao-imprimir, .opcao-imprimir-cancelar,
+.menu-link, .chip, .pagina-botao, .botao-voltar, .botao-sair,
+.busca-botao, .ver-receita-botao, .sem-resultados-botao,
+.foto-botao, .foto-remover, .eye-button, .avaliacao-botao {
+    transition: background-color .12s ease, transform .12s ease;
+}
+.btn-primary:active, .btn-sec:active, .btn-terc:active,
+.botao-grande:active, .acao-detalhe:active, .opcao-imprimir:active,
+.chip-ativo:active, .menu-link-ativo:active,
+.busca-botao:active, .ver-receita-botao:active,
+.sem-resultados-botao:active {
+    background: var(--color-sec);
+    color: #ffffff;
+    transform: scale(0.96);
+    transition-duration: 0s;
+}
+#botao-cozinhar[aria-pressed="true"]:active {
+    background: #620404;
+    color: #ffffff;
+    transform: scale(0.96);
+    transition-duration: 0s;
+}
+.chip:active, .menu-link:active, .botao-voltar:active,
+.pagina-botao:active, .botao-sair:active,
+.opcao-imprimir-cancelar:active, .foto-remover:active {
+    background: var(--color-ter);
+    border-color: var(--color-sec);
+    color: #620404;
+    transform: scale(0.96);
+    transition-duration: 0s;
+}
+.botao-rejeitar:active, .avaliacao-botao:active, .eye-button:active,
+.foto-botao:active {
+    transform: scale(0.94);
+    transition-duration: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+    .btn-primary:active, .btn-sec:active, .btn-terc:active,
+    .botao-grande:active, .acao-detalhe:active, .opcao-imprimir:active,
+    .chip:active, .menu-link:active, .botao-voltar:active,
+    .pagina-botao:active, .botao-sair:active, .botao-rejeitar:active,
+    .avaliacao-botao:active { transform: none; }
+}
+
 /* Impressão limpa e econômica da receita: receita pequena em 1 página,
    foto pequena (ou nenhuma), sem checkboxes do modo cozinhar. */
 @page { margin: 12mm; }
