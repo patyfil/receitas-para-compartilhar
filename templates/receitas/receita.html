@@ -11,6 +11,9 @@
         <h3 class="categoria-receita">Categoria:&nbsp; <span class="categoria"> {{ receita.categoria }}</span></h3>
     </div>
 
+    {% include 'partials/_status_receita.html' %}
+    <div class="infos-receita-grande">{% include 'partials/_infos_receita.html' %}</div>
+
     <section id="conteudo-receita">
         <div class="avaliacao-clientes">
             <h4>Avaliação dos clientes</h4>
@@ -69,19 +72,21 @@
             <a href="#" id="limpar-avaliacao">Limpar avaliação</a>
         </div>
 
-        {% if request.user == receita.usuario %}
+        {% if request.user == receita.usuario or request.user.is_staff %}
         <div class="div-btn-receita-edicao">
             <a href="{% url 'receitas:updateReceita' receita.id %}">
-                <button type="submit" class="btn-sec btn-receita-edicao">
+                <button type="button" class="btn-sec btn-receita-edicao">
                     <span class="label">Editar</span>
                 </button>
             </a>
 
-            <a href="{% url 'receitas:deleteReceita' receita.id %}">
+            <form method="post" action="{% url 'receitas:deleteReceita' receita.id %}"
+                onsubmit="return confirm('Excluir esta receita de vez?');">
+                {% csrf_token %}
                 <button type="submit" class="btn-sec btn-receita-edicao">
                     <span class="label">Excluir</span>
                 </button>
-            </a>
+            </form>
         </div>
         {% endif %}
 

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Rejeitar receita{% endblock %}
+{% block content %}
+
+<main>
+  <div class="titulo">
+    <h1>Rejeitar receita?</h1>
+  </div>
+
+  <section class="confirmacao">
+    {% if receita.imagem %}
+    <img src="{{ receita.imagem.url }}" alt="{{ receita.titulo }}">
+    {% endif %}
+    <p><strong>{{ receita.titulo }}</strong> — {{ receita.subtitulo }}</p>
+    <p>Categoria: {{ receita.categoria }} · Enviada por: {{ receita.usuario }}</p>
+    <p>A receita sai do site, mas <strong>não é apagada</strong>:
+      quem enviou pode corrigir e enviar de novo para aprovação.</p>
+
+    <div class="acoes-receita">
+      <form method="post" action="{% url 'receitas:rejeitarReceita' receita.id %}">
+        {% csrf_token %}
+        <button type="submit" class="botao-grande botao-rejeitar">Sim, rejeitar</button>
+      </form>
+      <a class="btn-sec botao-grande" href="{% url 'receitas:moderacao' %}">Voltar sem rejeitar</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

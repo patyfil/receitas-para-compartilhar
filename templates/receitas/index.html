@@ -3,19 +3,6 @@
 {% block title %}Receitas para compartilhar{% endblock %}
 {% block content %}
 
-<head>
-  <style>
-    .alert-success {
-      color: #0a3622;
-      border: 0.375px solid #a3cfbb;
-      border-radius: 0.375rem;
-      background-color: #d1e7dd;
-      padding: 16px;
-      margin: 0 0 16px;
-    }
-  </style>
-</head>
-
 <main>
   <div class="titulo">
     <h1>As melhores receitas</h1>
@@ -28,7 +15,32 @@
     {{ message|safe }}
   </div>
   {% endfor %}
-  {{ messages.clear }}
+  {% endif %}
+
+  <form class="busca-receitas" action="{% url 'receitas:search' %}" method="GET" role="search">
+    <label class="sr-only" for="busca-q">Buscar por nome ou ingrediente</label>
+    <input type="search" id="busca-q" name="q" value="{{ search_value }}"
+      placeholder="Buscar por nome ou ingrediente" autocomplete="off">
+    {% if categoria_atual %}<input type="hidden" name="categoria" value="{{ categoria_atual }}">{% endif %}
+    <button type="submit" class="btn-sec busca-botao">Buscar</button>
+  </form>
+
+  <nav class="chips-categorias" aria-label="Filtrar por categoria">
+    <a class="chip {% if not categoria_atual %}chip-ativo{% endif %}"
+      href="{% if search_value %}{% url 'receitas:search' %}?q={{ search_value|urlencode }}{% else %}{% url 'receitas:index' %}{% endif %}">Todas</a>
+    {% for categoria in categorias %}
+    <a class="chip {% if categoria_atual == categoria.nome %}chip-ativo{% endif %}"
+      href="{% url 'receitas:search' %}?categoria={{ categoria.nome|urlencode }}{% if search_value %}&amp;q={{ search_value|urlencode }}{% endif %}">{{ categoria.nome }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if search_value or categoria_atual %}
+  <p class="resultado-busca">
+    {{ total_receitas }} receita{{ total_receitas|pluralize }} encontrada{{ total_receitas|pluralize }}
+    {% if search_value %}para “{{ search_value }}”{% endif %}
+    {% if categoria_atual %}em {{ categoria_atual }}{% endif %}.
+    <a href="{% url 'receitas:index' %}">Limpar filtros</a>
+  </p>
   {% endif %}
 
   <section class="receitas">
@@ -38,13 +50,14 @@
       {% if not receita.imagem %}
       <img alt="{{ receita.titulo }}" class="receita__imagem" src="{% static 'img/not-found.png' %}">
       {% else %}
-      <img alt="{{ receita.titulo }}" class="receita__imagem" src="{{ receita.imagem.url }}" width="100">
+      <img alt="{{ receita.titulo }}" class="receita__imagem" src="{{ receita.imagem.url }}" width="100" loading="lazy">
       {% endif %}
       <div class="receita__conteudo">
         <h4 class="receita__titulo">{{ receita.titulo }}</h4>
         <p class="card__categoria">Categoria: {{ receita.categoria }}</p>
         <p class="card__categoria">Usuário: {{ receita.usuario }}</p>
 
+        {% include 'partials/_infos_receita.html' %}
 
         <div class="descricao-container">
           <p class="receita__descricao">{{ receita.subtitulo }}</p>
@@ -57,11 +70,13 @@
         </a>
       </div>
     </div>
+    {% empty %}
+    <div class="sem-resultados">
+      <p>Nenhuma receita encontrada{% if search_value %} para “{{ search_value }}”{% endif %}{% if categoria_atual %} em {{ categoria_atual }}{% endif %}.</p>
+      <p>Tente outra palavra ou veja todas as receitas.</p>
+      <a class="btn-sec sem-resultados-botao" href="{% url 'receitas:index' %}">Limpar filtros</a>
+    </div>
     {% endfor %}
-
-    {% if page_obj|length == 0 %}
-    <p>Nenhuma receita encontrada</p>
-    {% endif %}
   </section>
 </main>
 {% endblock %}

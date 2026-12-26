@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Minhas receitas{% endblock %}
+{% block content %}
+
+<main>
+  <div class="titulo">
+    <h1>Minhas receitas</h1>
+  </div>
+
+  {% if messages %}
+  {% for message in messages %}
+  <div class="alert {{ message.tags }}">{{ message|safe }}</div>
+  {% endfor %}
+  {% endif %}
+
+  <section class="lista-simples">
+    {% for receita in receitas %}
+    <article class="item-receita">
+      {% if receita.imagem %}
+      <img src="{{ receita.imagem.url }}" alt="{{ receita.titulo }}" loading="lazy">
+      {% else %}
+      <img src="{% static 'img/not-found.png' %}" alt="{{ receita.titulo }}">
+      {% endif %}
+      <div class="item-receita-corpo">
+        <h3>{{ receita.titulo }}</h3>
+        <p>Categoria: {{ receita.categoria }}</p>
+        {% include 'partials/_infos_receita.html' %}
+        {% include 'partials/_status_receita.html' %}
+        <div class="acoes-receita">
+          <a class="btn-sec botao-grande" href="{% url 'receitas:receita' receita.id %}">Ver</a>
+          <a class="btn-sec botao-grande" href="{% url 'receitas:updateReceita' receita.id %}">Editar</a>
+          <form method="post" action="{% url 'receitas:deleteReceita' receita.id %}"
+            onsubmit="return confirm('Excluir esta receita de vez?');">
+            {% csrf_token %}
+            <button type="submit" class="botao-grande botao-rejeitar">Excluir</button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <div class="sem-resultados">
+      <p>Você ainda não enviou nenhuma receita.</p>
+      <a class="btn-sec sem-resultados-botao" href="{% url 'receitas:createReceita' %}">Cadastrar receita</a>
+    </div>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

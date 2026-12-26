@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Moderação{% endblock %}
+{% block content %}
+
+<main>
+  <div class="titulo">
+    <h1>Moderação</h1>
+    <h2>Receitas esperando a sua aprovação</h2>
+  </div>
+
+  {% if messages %}
+  {% for message in messages %}
+  <div class="alert {{ message.tags }}">{{ message|safe }}</div>
+  {% endfor %}
+  {% endif %}
+
+  <section class="lista-simples">
+    {% for receita in pendentes %}
+    <article class="item-receita">
+      {% if receita.imagem %}
+      <img src="{{ receita.imagem.url }}" alt="{{ receita.titulo }}" loading="lazy">
+      {% else %}
+      <img src="{% static 'img/not-found.png' %}" alt="{{ receita.titulo }}">
+      {% endif %}
+      <div class="item-receita-corpo">
+        <h3>{{ receita.titulo }}</h3>
+        <p>{{ receita.subtitulo }}</p>
+        <p>Categoria: {{ receita.categoria }} · Enviada por: {{ receita.usuario }}</p>
+        {% include 'partials/_infos_receita.html' %}
+        <div class="acoes-receita">
+          <a class="btn-sec botao-grande" href="{% url 'receitas:receita' receita.id %}">Ver receita</a>
+          <form method="post" action="{% url 'receitas:aprovarReceita' receita.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-sec botao-grande">Aprovar</button>
+          </form>
+          <a class="botao-grande botao-rejeitar" href="{% url 'receitas:rejeitarReceita' receita.id %}">Rejeitar</a>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <div class="sem-resultados">
+      <p>Nenhuma receita aguardando aprovação. Tudo em dia!</p>
+    </div>
+    {% endfor %}
+  </section>
+
+  {% if rejeitadas %}
+  <h2 class="titulo-secao">Rejeitadas</h2>
+  <section class="lista-simples">
+    {% for receita in rejeitadas %}
+    <article class="item-receita">
+      {% if receita.imagem %}
+      <img src="{{ receita.imagem.url }}" alt="{{ receita.titulo }}" loading="lazy">
+      {% else %}
+      <img src="{% static 'img/not-found.png' %}" alt="{{ receita.titulo }}">
+      {% endif %}
+      <div class="item-receita-corpo">
+        <h3>{{ receita.titulo }}</h3>
+        <p>Categoria: {{ receita.categoria }} · Enviada por: {{ receita.usuario }}</p>
+        {% include 'partials/_status_receita.html' %}
+        <div class="acoes-receita">
+          <a class="btn-sec botao-grande" href="{% url 'receitas:receita' receita.id %}">Ver receita</a>
+          <form method="post" action="{% url 'receitas:aprovarReceita' receita.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-sec botao-grande">Aprovar mesmo assim</button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

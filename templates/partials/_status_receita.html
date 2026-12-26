@@ -1,0 +1,5 @@
+{% if receita.status == 'pendente' %}
+<p class="status-receita status-pendente">Aguardando aprovação — ainda não aparece no site.</p>
+{% elif receita.status == 'rejeitada' %}
+<p class="status-receita status-rejeitada">Não aprovada — corrija e salve para enviar de novo.</p>
+{% endif %}

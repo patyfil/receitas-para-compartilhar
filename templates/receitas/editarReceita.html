@@ -74,7 +74,10 @@
         <label class="label-input" for="modo_preparo">Modo de Preparo:</label>
         <textarea id="modo_preparo" name="modo_preparo" rows="4" required>{{ receita.modo_preparo }}</textarea><br><br>
 
-        {% if request.user == receita.usuario %}
+        {% include 'partials/_campos_infos.html' %}
+        {% include 'partials/_status_receita.html' %}
+
+        {% if request.user == receita.usuario or request.user.is_staff %}
         <div class="div-btn-receita-edicao">
             <button type="submit" class="btn-sec btn-receita-edicao">
                 <span class="label">Salvar</span>

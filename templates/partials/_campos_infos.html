@@ -1,0 +1,24 @@
+<div class="campos-infos">
+  <div>
+    <label class="label-input" for="tempo_preparo_minutos">Tempo de preparo (minutos):</label>
+    <input class="form-input" type="number" id="tempo_preparo_minutos" name="tempo_preparo_minutos"
+      min="1" max="10080" inputmode="numeric" placeholder="Ex.: 45"
+      value="{{ receita.tempo_preparo_minutos|default:'' }}">
+  </div>
+  <div>
+    <label class="label-input" for="porcoes">Porções:</label>
+    <input class="form-input" type="number" id="porcoes" name="porcoes"
+      min="1" max="1000" inputmode="numeric" placeholder="Ex.: 8"
+      value="{{ receita.porcoes|default:'' }}">
+  </div>
+  <div>
+    <label class="label-input" for="dificuldade">Dificuldade:</label>
+    <select id="dificuldade" name="dificuldade">
+      <option value="" {% if not receita.dificuldade %}selected{% endif %}>Não informar</option>
+      {% for valor, rotulo in dificuldades %}
+      <option value="{{ valor }}" {% if receita.dificuldade == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+<p class="ajuda-campo">Tempo, porções e dificuldade são opcionais.</p>

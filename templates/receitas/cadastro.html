@@ -27,12 +27,13 @@
         <label class="label-input text-categoria" for="categoria">Categoria:</label>
         <select id="categoria" name="categoria" required>
             <option value="" disabled selected>Selecionar</option>
-            <option value="Sobremesas">Sobremesas</option>
-            <option value="Sopas">Sopas</option>
-            <option value="Grelhados">Grelhados</option>
-            <option value="Aperitivos">Aperitivos</option>
-            <option value="Massas">Massas</option>
-            <option value="Saladas">Saladas</option>
+            {% for categoria in categorias %}
+            <option value="{{ categoria.id }}">{{ categoria.nome }}</option>
+            {% empty %}
+            {% for nome in categorias_padrao %}
+            <option value="{{ nome }}">{{ nome }}</option>
+            {% endfor %}
+            {% endfor %}
         </select>
 
         <div class="file-upload">
@@ -65,6 +66,11 @@
 
         <label class="label-input" for="modo_preparo">Modo de Preparo:</label>
         <textarea id="modo_preparo" name="modo_preparo" rows="4" required></textarea><br><br>
+
+        {% include 'partials/_campos_infos.html' %}
+
+        <p class="aviso-aprovacao">Sua receita aparece no site depois da aprovação.
+            A foto é reduzida automaticamente ao enviar.</p>
 
         <div>
             <button type="submit" class="btn-primary ">

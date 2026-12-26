@@ -27,7 +27,8 @@ DEBUG = True
 # DEBUG = False
 
 # ALLOWED_HOSTS = ['*']
-ALLOWED_HOSTS = ['patyfil.pythonanywhere.com', '127.0.0.1']
+ALLOWED_HOSTS = ['patyfil.pythonanywhere.com',
+                 'patyfil2.pythonanywhere.com', '127.0.0.1', 'localhost']
 
 
 # Application definition

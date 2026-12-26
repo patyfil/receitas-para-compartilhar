@@ -1,0 +1,13 @@
+{% if receita.tempo_preparo_minutos or receita.porcoes or receita.dificuldade %}
+<ul class="infos-receita" aria-label="Informações rápidas da receita">
+  {% if receita.tempo_preparo_minutos %}
+  <li><span class="info-rotulo">Tempo</span> {{ receita.tempo_formatado }}</li>
+  {% endif %}
+  {% if receita.porcoes %}
+  <li><span class="info-rotulo">Porções</span> {{ receita.porcoes }}</li>
+  {% endif %}
+  {% if receita.dificuldade %}
+  <li><span class="info-rotulo">Dificuldade</span> {{ receita.get_dificuldade_display }}</li>
+  {% endif %}
+</ul>
+{% endif %}

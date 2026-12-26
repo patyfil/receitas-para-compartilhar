@@ -11,7 +11,7 @@
     <div class="meio">
       <div class="search">
         <form action="{% url 'receitas:search' %}" method="GET" class="search-form" id="form">
-          <input type="search" name="q" id="search" class="search-input" placeholder="Procurar uma receita" />
+          <input type="search" name="q" id="search" class="search-input" placeholder="Procurar uma receita" value="{{ search_value }}" />
           <button type="submit" class="search-button"><i class="fa-solid fa-magnifying-glass lupa"></i></button>
         </form>
       </div>
@@ -20,6 +20,10 @@
     <div class="lado-direito">
       {% if user.is_authenticated %}
       <li class="menu-item cadastrar-receita"><a class="links_menu" href="{% url 'receitas:createReceita' %}">Cadastrar receita</a></li>
+      <li class="menu-item minhas-receitas"><a class="links_menu" href="{% url 'receitas:minhasReceitas' %}">Minhas receitas</a></li>
+      {% if user.is_staff %}
+      <li class="menu-item moderacao"><a class="links_menu" href="{% url 'receitas:moderacao' %}">Moderação{% if receitas_pendentes %} <span class="selo-pendentes">{{ receitas_pendentes }}</span>{% endif %}</a></li>
+      {% endif %}
       <li class="menu-item nome-usuario"><a class="links_menu" href="{% url 'receitas:index' %}">Olá, {{ user.username }}</a></li>
 
       {% csrf_token %}
@@ -38,8 +42,8 @@
     <ul id="menu-list">
       {% for item in menuItems %}
       <li>
-        <a href="{% if item.query %}{% url 'receitas:search' %}?q={{ item.query }}{% else %}{% url 'receitas:index' %}{% endif %}"
-          class="links_menu {% if not item.query and not current_query or current_query == item.query %}active{% endif %}">
+        <a href="{% if item.query %}{% url 'receitas:search' %}?categoria={{ item.query|urlencode }}{% else %}{% url 'receitas:index' %}{% endif %}"
+          class="links_menu {% if not item.query and not categoria_atual or categoria_atual == item.query %}active{% endif %}">
           {{ item.text }}
         </a>
       </li>
