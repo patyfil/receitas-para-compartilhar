@@ -20,7 +20,7 @@
     {% endif %}
   </div>
 
-  <nav class="menu-principal" aria-label="Menu principal">
+  <nav class="menu-principal{% if not user.is_authenticated %} menu-visitante{% endif %}" aria-label="Menu principal">
     <ul>
       <li>
         <a class="menu-link{% if url_name == 'index' %} menu-link-ativo{% endif %}"

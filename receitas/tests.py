@@ -1013,3 +1013,40 @@ class CacheEstaticosTests(ReceitasTestCase):
             conteudo = template.read_text(encoding='utf-8')
             self.assertNotIn("static './", conteudo, str(template))
             self.assertNotIn('static "./', conteudo, str(template))
+
+
+class MargensContaEMenuVisitanteTests(ReceitasTestCase):
+    """Rótulo de senha não pode ficar sobre o campo; menu de visitante
+    em três pílulas numa linha só no celular."""
+
+    def _ler(self, nome):
+        from django.contrib.staticfiles import finders
+        with open(finders.find(nome), encoding='utf-8') as arquivo:
+            return arquivo.read()
+
+    def test_sem_margem_negativa_no_campo_de_senha(self):
+        # margin-top: -10px puxava o campo sobre 'Senha'/'Confirmar senha'
+        self.assertNotIn('margin-top: -10px', self._ler('css/login.css'))
+        css = self._ler('css/melhorias.css')
+        self.assertIn('.password-container { position: relative; margin: 0; }', css)
+
+    def test_topo_login_sem_corte(self):
+        # justify-content: center corta o topo quando o conteúdo é
+        # mais alto que a tela (logo cortada no print dela)
+        self.assertIn('justify-content: flex-start', self._ler('css/login.css'))
+
+    def test_menu_visitante_tres_pilulas_uma_linha(self):
+        resposta = self.client.get(reverse('receitas:index'))
+        self.assertContains(resposta, 'menu-principal menu-visitante')
+        self.client.force_login(self.autora)
+        resposta = self.client.get(reverse('receitas:index'))
+        self.assertNotContains(resposta, 'menu-visitante')
+        css = self._ler('css/melhorias.css')
+        self.assertIn('.menu-visitante ul', css)
+        self.assertIn('grid-template-columns: 1fr 1fr 1fr', css)
+
+    def test_campo_recuperar_senha_com_estilo(self):
+        # Campo do Django sem classe ficava quase invisível
+        css = self._ler('css/melhorias.css')
+        self.assertIn('.form-cadastro input[type="email"]', css)
+        self.assertIn('.form-cadastro input[type="password"]', css)

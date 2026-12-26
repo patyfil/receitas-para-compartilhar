@@ -680,6 +680,23 @@ header.cabecalho {
         padding: 10px 8px;
         font-size: 15px;
     }
+
+    /* Visitante (Início, Entrar, Criar conta): três pílulas menores
+       numa linha só, alvo de 44px, texto sem corte em 360px */
+    .menu-visitante ul {
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 6px;
+    }
+
+    .menu-visitante li:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+
+    .menu-principal.menu-visitante .menu-link {
+        min-height: 44px;
+        padding: 10px 2px;
+        font-size: 14px;
+    }
 }
 
 /* ===== Margens e respiros (2026-12-26) =====
@@ -952,6 +969,22 @@ form.form-cadastro {
     margin-bottom: 0;
 }
 
+/* Recuperar/redefinir senha: os campos vêm do Django sem classe e
+   ficavam sem estilo, quase invisíveis entre o rótulo e o botão */
+.form-cadastro input[type="email"],
+.form-cadastro input[type="password"],
+.form-cadastro input[type="text"]:not(.form-input) {
+    width: 100%;
+    height: 56px;
+    padding: 15px;
+    margin: 0;
+    background-color: #FAF9F5;
+    border: var(--border-sec);
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--color-pri);
+}
+
 .form-cadastro #categoria {
     min-height: 48px;
     padding: 10px 14px;
@@ -1071,7 +1104,7 @@ img.logo-img-footer {
 
 form#form-login,
 form#form-cadastro {
-    width: min(300px, calc(100vw - 32px));
+    width: min(340px, calc(100vw - 32px));
     height: auto;
     min-height: 300px;
     margin: var(--espaco-3) 0 0;
@@ -1349,10 +1382,11 @@ a.btn-receita-edicao {
     text-align: left;
     font-weight: 600;
     color: var(--cinza-escuro);
-    margin: 0 0 6px;
+    line-height: 1.4;
+    margin: 0 0 8px;
 }
 #login form input::placeholder { color: #595959; opacity: 1; }
-.password-container { position: relative; }
+.password-container { position: relative; margin: 0; }
 .password-container input { padding-right: 96px; }
 .eye-button {
     position: absolute;

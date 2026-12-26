@@ -6,7 +6,9 @@
 
 #login {
     display: flex;
-    justify-content: center;
+    /* flex-start: com justify-content center, conteúdo mais alto que a
+       tela corta o topo (logo) e não dá para rolar até ele */
+    justify-content: flex-start;
     align-content: center;
     align-items: center;
     flex-direction: column;
@@ -127,7 +129,9 @@ p.link {
     position: relative;
     display: flex;
     align-items: center;
-    margin-top: -10px;
+    /* Sem margem negativa: ela puxava o campo sobre o rótulo
+       'Senha'/'Confirmar senha' (sobreposição no celular) */
+    margin-top: 0;
 }
 
 .eye-icon {
