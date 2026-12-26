@@ -654,3 +654,428 @@ header.cabecalho {
         font-size: 15px;
     }
 }
+
+/* ===== Margens e respiros (2026-12-26) =====
+   Escala única de espaçamento: 8 / 16 / 24 / 32.
+   Nada encostado nas bordas nem colado verticalmente;
+   título de página sempre com respiro abaixo do menu. */
+:root {
+    --espaco-1: 8px;
+    --espaco-2: 16px;
+    --espaco-3: 24px;
+    --espaco-4: 32px;
+}
+
+/* Conteúdo: respiro no fim, antes do rodapé */
+main {
+    padding-bottom: var(--espaco-4);
+}
+
+/* Título e subtítulo de página (antes colados na divisória do menu
+   no celular: padding-top zerado e line-height menor que a fonte) */
+.titulo {
+    width: 100%;
+    padding: var(--espaco-3) var(--espaco-2) var(--espaco-1);
+}
+
+.titulo h1 {
+    padding: 0;
+    margin: 0;
+    line-height: 1.15;
+    overflow-wrap: break-word;
+}
+
+.titulo h2 {
+    padding: 0;
+    margin: var(--espaco-1) auto 0;
+    line-height: 1.4;
+}
+
+/* Alertas com margem lateral no celular */
+.alert {
+    width: calc(100% - 32px);
+    margin: var(--espaco-2) auto var(--espaco-1);
+}
+
+/* Inicial: busca, chips e cartões com o mesmo ritmo */
+.busca-receitas {
+    margin: var(--espaco-2) auto var(--espaco-1);
+}
+
+.chips-categorias {
+    margin-bottom: var(--espaco-2);
+    padding-bottom: var(--espaco-1);
+}
+
+.resultado-busca {
+    margin-bottom: var(--espaco-2);
+}
+
+section.receitas {
+    width: 100%;
+    padding: var(--espaco-1) var(--espaco-2);
+    gap: var(--espaco-3);
+}
+
+.receita {
+    margin: 0;
+    width: min(330px, 100%);
+}
+
+.receita__conteudo {
+    padding: var(--espaco-2);
+    gap: var(--espaco-1);
+}
+
+.sem-resultados {
+    margin: var(--espaco-2) auto;
+    padding: var(--espaco-4) var(--espaco-3);
+}
+
+.lista-simples .sem-resultados,
+section.receitas .sem-resultados {
+    margin: 0 auto;
+}
+
+.sem-resultados p {
+    margin-bottom: var(--espaco-2);
+    line-height: 1.5;
+}
+
+.sem-resultados-botao {
+    margin-top: 0;
+    min-height: 48px;
+}
+
+/* Paginação com respiro e alvo de toque decente */
+.pagination {
+    margin-top: 0;
+    padding: var(--espaco-3) var(--espaco-2) var(--espaco-4);
+}
+
+.pagination .step-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--espaco-1);
+}
+
+.pagination a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 14px;
+}
+
+.pagination .current {
+    padding: 10px 6px;
+}
+
+/* Minhas receitas / moderação */
+.lista-simples {
+    padding: var(--espaco-2) var(--espaco-2) var(--espaco-1);
+}
+
+.item-receita {
+    padding: var(--espaco-2);
+}
+
+.item-receita-corpo h3 {
+    margin-bottom: var(--espaco-1);
+    line-height: 1.3;
+}
+
+.item-receita-corpo p {
+    margin-bottom: var(--espaco-1);
+    line-height: 1.5;
+}
+
+.infos-receita {
+    margin: var(--espaco-1) 0;
+}
+
+.acoes-receita {
+    margin-top: var(--espaco-2);
+}
+
+.titulo-secao {
+    margin: var(--espaco-4) auto var(--espaco-2);
+    line-height: 1.3;
+}
+
+/* Confirmação (rejeitar) */
+.confirmacao {
+    padding: var(--espaco-2) var(--espaco-2) var(--espaco-1);
+}
+
+.confirmacao img {
+    margin: 0 0 var(--espaco-2);
+}
+
+.confirmacao p {
+    margin-bottom: var(--espaco-1);
+    line-height: 1.6;
+}
+
+.confirmacao .acoes-receita {
+    margin-top: var(--espaco-3);
+}
+
+/* Detalhe da receita */
+.titulo-receita {
+    padding: var(--espaco-3) var(--espaco-2) 0;
+}
+
+.titulo-receita h1 {
+    padding: 0;
+    margin: 0;
+    line-height: 1.15;
+}
+
+h3.categoria-receita {
+    margin: var(--espaco-1) 0 var(--espaco-2);
+    line-height: 1.4;
+}
+
+.infos-receita-grande {
+    margin: 0 auto var(--espaco-3);
+}
+
+#conteudo-receita {
+    width: min(730px, calc(100% - 32px));
+}
+
+.avaliacao-clientes {
+    margin: 0 0 var(--espaco-2);
+    gap: 4px;
+    line-height: 1.5;
+}
+
+#conteudo-receita img {
+    margin: 0 0 var(--espaco-3);
+    border-radius: 12px;
+}
+
+#conteudo-receita > h3 {
+    margin-bottom: var(--espaco-1);
+    line-height: 1.4;
+}
+
+#conteudo-receita h2 {
+    margin: var(--espaco-4) 0 var(--espaco-2);
+    line-height: 1.3;
+}
+
+#conteudo-receita p {
+    margin-bottom: var(--espaco-1);
+    line-height: 1.6;
+}
+
+.avaliacao {
+    margin: var(--espaco-4) 0 0;
+}
+
+.avaliacao h4 {
+    margin: 0 0 var(--espaco-1);
+}
+
+.estrelas {
+    margin: var(--espaco-1) 0;
+}
+
+#limpar-avaliacao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--espaco-1);
+    padding: 10px 14px;
+}
+
+/* Botões Editar/Excluir e Salvar/Cancelar:
+   antes margin 40px + 60px por botão estourava o celular */
+.div-btn-receita-edicao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--espaco-2);
+    margin: var(--espaco-4) 0 0;
+}
+
+button.btn-sec.btn-receita-edicao {
+    margin: 0;
+    min-height: 48px;
+    padding: 12px 24px;
+}
+
+/* Formulários de cadastrar/editar receita */
+form.form-cadastro {
+    width: min(550px, calc(100% - 32px));
+}
+
+.form-cadastro .label-input {
+    margin: var(--espaco-3) 0 var(--espaco-1);
+    line-height: 1.4;
+}
+
+.form-cadastro .label-input.text-categoria {
+    margin-top: var(--espaco-1);
+}
+
+.form-cadastro .form-input,
+.form-cadastro textarea,
+.form-cadastro #categoria {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.form-cadastro #categoria {
+    min-height: 48px;
+    padding: 10px 14px;
+}
+
+.file-upload {
+    padding: var(--espaco-1) 0 0;
+}
+
+.btn-terc {
+    min-height: 44px;
+    padding: 10px 16px;
+}
+
+.image-upload-wrap {
+    margin-top: var(--espaco-2);
+    border-radius: 12px;
+}
+
+.drag-text h3 {
+    padding: 48px var(--espaco-2);
+    line-height: 1.4;
+}
+
+img.alterar_imagem,
+.file-upload-image {
+    width: 100%;
+    height: auto;
+    max-height: 265px;
+    padding: 0;
+    margin: 0 0 var(--espaco-2);
+    border-radius: 12px;
+}
+
+.campos-infos {
+    margin-top: 0;
+    gap: var(--espaco-2);
+}
+
+.ajuda-campo {
+    margin: var(--espaco-1) 0 0;
+    line-height: 1.5;
+}
+
+.aviso-aprovacao {
+    margin: var(--espaco-3) 0 0;
+    padding: 14px var(--espaco-2);
+    line-height: 1.5;
+}
+
+.status-receita {
+    margin: var(--espaco-2) auto;
+    line-height: 1.5;
+}
+
+.form-cadastro .status-receita {
+    margin: var(--espaco-2) 0 0;
+}
+
+.form-cadastro .btn-primary {
+    min-height: 48px;
+    margin-top: var(--espaco-3);
+}
+
+/* Rodapé com respiro interno, sem altura fixa cortando */
+footer {
+    height: auto;
+    margin-top: 0;
+    padding: var(--espaco-3) var(--espaco-2);
+    row-gap: var(--espaco-2);
+}
+
+img.logo-img-footer {
+    margin: 0;
+}
+
+.redes-sociais a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+}
+
+.copy {
+    margin: 0;
+    padding: 0 var(--espaco-2);
+    line-height: 1.5;
+}
+
+@media (max-width: 992px) {
+    footer {
+        height: auto;
+    }
+
+    .logo-footer,
+    .redes-sociais {
+        margin-bottom: var(--espaco-1);
+    }
+}
+
+/* Entrar / criar conta (login.css não carregava este arquivo) */
+#login {
+    padding: var(--espaco-3) var(--espaco-2);
+}
+
+#login .header {
+    padding: 0;
+}
+
+#login .header h1 {
+    margin: var(--espaco-1) 0 var(--espaco-3);
+    line-height: 1.15;
+    padding: 0 var(--espaco-2);
+}
+
+form#form-login,
+form#form-cadastro {
+    width: min(300px, calc(100vw - 32px));
+    height: auto;
+    min-height: 300px;
+    margin: var(--espaco-3) 0 0;
+    padding: var(--espaco-3);
+}
+
+form#form-cadastro {
+    min-height: 450px;
+}
+
+#login form h1 {
+    margin: 0 0 var(--espaco-2);
+    line-height: 1.2;
+}
+
+#login form input {
+    height: 48px;
+    margin: 0 0 var(--espaco-2);
+}
+
+#login form .btn-primary {
+    min-height: 48px;
+    margin-top: var(--espaco-1);
+}
+
+#login p.link {
+    margin-top: var(--espaco-2);
+    line-height: 1.5;
+}
