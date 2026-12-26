@@ -509,6 +509,13 @@ class SeoTests(ReceitasTestCase):
         self.assertContains(sitemap, f'/receita/{aprovada.id}/detail/')
         self.assertNotContains(sitemap, f'/receita/{pendente.id}/detail/')
 
+    def test_verificacao_google_search_console(self):
+        resposta = self.client.get('/google681d3ca840e1afef.html')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.content,
+            b'google-site-verification: google681d3ca840e1afef.html')
+
     def test_login_noindex_e_um_h1(self):
         resposta = self.client.get(reverse('receitas:loginUser'))
         self.assertContains(resposta, 'name="robots" content="noindex, nofollow"')

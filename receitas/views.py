@@ -475,6 +475,12 @@ def cadastroUser(request):
 
 # SEO: robots.txt e sitemap.xml (só receitas aprovadas)
 
+def google_verificacao(request):
+    # Arquivo de verificação do Google Search Console (conteúdo exato).
+    return HttpResponse(
+        'google-site-verification: google681d3ca840e1afef.html',
+        content_type='text/html; charset=utf-8')
+
 def robots_txt(request):
     linhas = [
         'User-agent: *',

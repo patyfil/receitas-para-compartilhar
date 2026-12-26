@@ -6,6 +6,8 @@ app_name = 'receitas'
 
 urlpatterns = [
     path('', views.index, name="index"),
+    path('google681d3ca840e1afef.html', views.google_verificacao,
+         name='google_verificacao'),
     path('robots.txt', views.robots_txt, name='robots_txt'),
     path('sitemap.xml', views.sitemap_xml, name='sitemap_xml'),
     path('search/', views.search, name='search'),
