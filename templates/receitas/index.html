@@ -2,7 +2,6 @@
 {% load static %}
 {% block title %}Receitas para compartilhar{% endblock %}
 {% block content %}
-
 <main>
   <div class="titulo">
     <h1>As melhores receitas</h1>
@@ -11,9 +10,7 @@
 
   {% if messages %}
   {% for message in messages %}
-  <div class="alert {{ message.tags }}">
-    {{ message|safe }}
-  </div>
+  <div class="alert {{ message.tags }}" role="status">{{ message|safe }}</div>
   {% endfor %}
   {% endif %}
 
@@ -45,33 +42,27 @@
   </p>
   {% endif %}
 
-  <section class="receitas">
+  <section class="receitas" aria-label="Lista de receitas">
     {% for receita in page_obj %}
-    <div class="receita">
-
-      {% if not receita.imagem %}
-      <img alt="{{ receita.titulo }}" class="receita__imagem" src="{% static 'img/not-found.png' %}">
-      {% else %}
-      <img alt="{{ receita.titulo }}" class="receita__imagem" src="{{ receita.imagem.url }}" width="100" loading="lazy">
-      {% endif %}
+    <article class="receita">
+      <a class="receita__foto-link" href="{% url 'receitas:receita' receita.id %}"
+         aria-label="Ver receita: {{ receita.titulo }}">
+        {% if receita.imagem %}
+        <img alt="Foto de {{ receita.titulo }}" class="receita__imagem" src="{{ receita.imagem.url }}" loading="lazy">
+        {% else %}
+        <img alt="" class="receita__imagem" src="{% static 'img/not-found.png' %}" loading="lazy">
+        {% endif %}
+      </a>
       <div class="receita__conteudo">
-        <h4 class="receita__titulo">{{ receita.titulo }}</h4>
-        <p class="card__categoria">Categoria: {{ receita.categoria }}</p>
-        <p class="card__categoria">Usuário: {{ receita.usuario }}</p>
-
+        <h2 class="receita__titulo">
+          <a href="{% url 'receitas:receita' receita.id %}">{{ receita.titulo }}</a>
+        </h2>
+        <p class="card__meta">{{ receita.categoria }} · por {{ receita.usuario }}</p>
         {% include 'partials/_infos_receita.html' %}
-
-        <div class="descricao-container">
-          <p class="receita__descricao">{{ receita.subtitulo }}</p>
-        </div>
-
-        <a href="{% url 'receitas:receita' receita.id %}">
-          <button type="submit" class="btn-sec">
-            <span class="label">Ver receita</span>
-          </button>
-        </a>
+        <p class="receita__descricao">{{ receita.subtitulo }}</p>
+        <a class="btn-sec ver-receita-botao" href="{% url 'receitas:receita' receita.id %}">Ver receita</a>
       </div>
-    </div>
+    </article>
     {% empty %}
     <div class="sem-resultados">
       <p>Nenhuma receita encontrada{% if search_value %} para “{{ search_value }}”{% endif %}{% if categoria_atual %} em {{ categoria_atual }}{% endif %}.</p>

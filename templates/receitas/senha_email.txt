@@ -1,0 +1,10 @@
+Olá!
+
+Você pediu para recuperar a senha da sua conta no Receitas para compartilhar.
+Para criar uma senha nova, abra este link:
+
+{{ protocol }}://{{ domain }}{% url 'receitas:password_reset_confirm' uidb64=uid token=token %}
+
+Se não foi você que pediu, ignore esta mensagem: sua senha continua a mesma.
+
+Receitas para compartilhar

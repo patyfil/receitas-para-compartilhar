@@ -1,22 +1,28 @@
 <div class="campos-infos">
   <div>
     <label class="label-input" for="tempo_preparo_minutos">Tempo de preparo (minutos):</label>
-    <input class="form-input" type="number" id="tempo_preparo_minutos" name="tempo_preparo_minutos"
+    <input class="form-input{% if campo_erro == 'tempo_preparo_minutos' %} campo-erro{% endif %}" type="number"
+      id="tempo_preparo_minutos" name="tempo_preparo_minutos"
       min="1" max="10080" inputmode="numeric" placeholder="Ex.: 45"
-      value="{{ receita.tempo_preparo_minutos|default:'' }}">
+      {% if campo_erro == 'tempo_preparo_minutos' %}aria-invalid="true"{% endif %}
+      value="{% if valores.tempo_preparo_minutos %}{{ valores.tempo_preparo_minutos }}{% elif receita.tempo_preparo_minutos %}{{ receita.tempo_preparo_minutos }}{% endif %}">
   </div>
   <div>
     <label class="label-input" for="porcoes">Porções:</label>
-    <input class="form-input" type="number" id="porcoes" name="porcoes"
+    <input class="form-input{% if campo_erro == 'porcoes' %} campo-erro{% endif %}" type="number"
+      id="porcoes" name="porcoes"
       min="1" max="1000" inputmode="numeric" placeholder="Ex.: 8"
-      value="{{ receita.porcoes|default:'' }}">
+      {% if campo_erro == 'porcoes' %}aria-invalid="true"{% endif %}
+      value="{% if valores.porcoes %}{{ valores.porcoes }}{% elif receita.porcoes %}{{ receita.porcoes }}{% endif %}">
   </div>
   <div>
     <label class="label-input" for="dificuldade">Dificuldade:</label>
-    <select id="dificuldade" name="dificuldade">
-      <option value="" {% if not receita.dificuldade %}selected{% endif %}>Não informar</option>
+    <select id="dificuldade" name="dificuldade"
+      {% if campo_erro == 'dificuldade' %}aria-invalid="true" class="campo-erro"{% endif %}>
+      <option value="" {% if not valores.dificuldade and not receita.dificuldade %}selected{% endif %}>Não informar</option>
       {% for valor, rotulo in dificuldades %}
-      <option value="{{ valor }}" {% if receita.dificuldade == valor %}selected{% endif %}>{{ rotulo }}</option>
+      <option value="{{ valor }}"
+        {% if valores.dificuldade == valor or not valores.dificuldade and receita.dificuldade == valor %}selected{% endif %}>{{ rotulo }}</option>
       {% endfor %}
     </select>
   </div>

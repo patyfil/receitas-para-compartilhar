@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Nova senha · Receitas para compartilhar{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow" />{% endblock %}
+{% block content %}
+<main>
+  <div class="titulo"><h1>Criar senha nova</h1></div>
+  {% if validlink %}
+  <form class="form-cadastro" method="post">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger" role="alert">As senhas não conferem ou são fracas demais. Tente de novo.</div>{% endif %}
+    <label class="label-input" for="id_new_password1">Senha nova:</label>
+    {{ form.new_password1 }}
+    <label class="label-input" for="id_new_password2">Repita a senha nova:</label>
+    {{ form.new_password2 }}
+    <button type="submit" class="btn-primary"><span class="label">Salvar senha nova</span></button>
+  </form>
+  {% else %}
+  <div class="sem-resultados">
+    <p>Este link de recuperação não vale mais (pode ter expirado ou já ter sido usado).</p>
+    <a class="btn-sec sem-resultados-botao" href="{% url 'receitas:password_reset' %}">Pedir um link novo</a>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

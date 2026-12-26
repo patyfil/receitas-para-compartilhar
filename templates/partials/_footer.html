@@ -1,18 +1,21 @@
 {% load static %}
 <footer>
-    <div class="vazia"></div>
     <div class="logo-footer">
-        <li><a href="{% url 'receitas:index' %}"><img class="logo-img-footer" src="{% static 'img/logo.png' %}" alt="logo"></a></li>
+        <a href="{% url 'receitas:index' %}" aria-label="Receitas para compartilhar — página inicial">
+            <img class="logo-img-footer" src="{% static 'img/logo.png' %}" alt="">
+        </a>
     </div>
     <div class="redes-sociais">
-        <a href="mailto:seuemail@example.com" target="_blank">
-            <img src="{% static 'img/email.svg' %}" alt="Ícone de E-mail">
+        <a href="mailto:patyfil@gmail.com" aria-label="E-mail: patyfil@gmail.com">
+            <img src="{% static 'img/email.svg' %}" alt="" aria-hidden="true">
         </a>
-        <a href="https://api.whatsapp.com/send?phone=SEU_NUMERO_DE_TELEFONE" target="_blank">
-            <img src="{% static 'img/whatsapp.svg' %}" alt="Ícone do WhatsApp">
+        <a href="https://wa.me/5548984260040" target="_blank" rel="noopener" aria-label="WhatsApp (48) 98426-0040 (abre em nova aba)">
+            <img src="{% static 'img/whatsapp.svg' %}" alt="" aria-hidden="true">
         </a>
-        <a href="https://www.instagram.com/seu-usuario/" target="_blank">
-            <img src="{% static 'img/instagram.svg' %}" alt="Ícone do Instagram">
+        <a class="instagram-rodape" href="https://www.instagram.com/laboratorio.maker/" target="_blank" rel="noopener"
+           aria-label="Instagram @laboratorio.maker (abre em nova aba)">
+            <img src="{% static 'img/instagram.svg' %}" alt="" aria-hidden="true">
+            <span>@laboratorio.maker</span>
         </a>
     </div>
     <p class="copy">© {% now "Y" %} Receitas para compartilhar · Desenvolvido por Patrícia Mª de Souza</p>

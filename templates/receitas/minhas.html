@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Minhas receitas{% endblock %}
+{% block title %}Minhas receitas · Receitas para compartilhar{% endblock %}
 {% block content %}
 
 <main>
@@ -23,7 +23,7 @@
       <img src="{% static 'img/not-found.png' %}" alt="{{ receita.titulo }}">
       {% endif %}
       <div class="item-receita-corpo">
-        <h3>{{ receita.titulo }}</h3>
+        <h2 class="item-receita-titulo">{{ receita.titulo }}</h2>
         <p>Categoria: {{ receita.categoria }}</p>
         {% include 'partials/_infos_receita.html' %}
         {% include 'partials/_status_receita.html' %}

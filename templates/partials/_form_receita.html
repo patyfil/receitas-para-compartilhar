@@ -1,0 +1,62 @@
+{% load static %}
+{# Formulário comum de cadastrar/editar. valores = o que foi digitado (preservado em erro). #}
+<label class="label-input text-categoria" for="categoria">Categoria:</label>
+<select id="categoria" name="categoria" required
+  {% if campo_erro == 'categoria' %}aria-invalid="true" class="campo-erro"{% endif %}>
+    <option value="" disabled {% if not valores.categoria and not receita.categoria %}selected{% endif %}>Selecionar</option>
+    {% for categoria in categorias %}
+    <option value="{{ categoria.id }}"
+      {% if valores.categoria == categoria.id|stringformat:'s' or not valores.categoria and receita.categoria.id == categoria.id %}selected{% endif %}>{{ categoria.nome }}</option>
+    {% empty %}
+    {% for nome in categorias_padrao %}
+    <option value="{{ nome }}" {% if valores.categoria == nome %}selected{% endif %}>{{ nome }}</option>
+    {% endfor %}
+    {% endfor %}
+</select>
+
+<div class="file-upload">
+    <span class="label-input" id="rotulo-foto">Foto da receita:</span>
+    {% if receita.imagem %}
+    <img class="alterar_imagem foto-atual" src="{{ receita.imagem.url }}" alt="Foto atual de {{ receita.titulo }}">
+    <p class="ajuda-campo">Esta é a foto atual. Só troque se quiser outra.</p>
+    {% endif %}
+    <div class="foto-acoes">
+        <label class="btn-terc foto-botao" for="imagem" id="foto-botao-rotulo">
+            {% if receita.imagem %}Trocar imagem{% else %}Escolher imagem{% endif %}
+        </label>
+        <button type="button" class="btn-terc foto-remover" id="foto-remover" hidden>Remover imagem escolhida</button>
+    </div>
+    <input id="imagem" name="imagem" class="file-upload-input sr-only" type="file" accept="image/*"
+        aria-labelledby="rotulo-foto foto-botao-rotulo"
+        {% if campo_erro == 'imagem' %}aria-invalid="true"{% endif %}
+        {% if not receita %}required{% endif %}>
+    <img class="file-upload-image foto-previa" id="foto-previa" alt="Prévia da foto escolhida" hidden>
+    <p class="ajuda-campo" id="foto-nome" role="status"></p>
+    <p class="ajuda-campo">A foto é reduzida automaticamente e fica sem metadados (local, aparelho).</p>
+</div>
+
+<label class="label-input" for="titulo">Título da receita:</label>
+<input class="form-input{% if campo_erro == 'titulo' %} campo-erro{% endif %}" type="text" id="titulo" name="titulo"
+    value="{% if valores.titulo %}{{ valores.titulo }}{% elif receita %}{{ receita.titulo }}{% endif %}" required
+    {% if campo_erro == 'titulo' %}aria-invalid="true"{% endif %}>
+
+<label class="label-input" for="subtitulo">Subtítulo (breve descrição):</label>
+<input class="form-input" type="text" id="subtitulo" name="subtitulo"
+    value="{% if valores.subtitulo %}{{ valores.subtitulo }}{% elif receita %}{{ receita.subtitulo }}{% endif %}" required>
+
+<label class="label-input" for="ingredientes">Ingredientes:</label>
+<p class="ajuda-campo" id="ajuda-ingredientes">Um ingrediente por linha, com a quantidade. Ex.: “2 xícaras de farinha”.</p>
+<textarea id="ingredientes" name="ingredientes" rows="7" required aria-describedby="ajuda-ingredientes"
+    placeholder="2 xícaras de farinha&#10;3 ovos&#10;1 pitada de sal"
+    {% if campo_erro == 'ingredientes' %}aria-invalid="true" class="campo-erro"{% endif %}>{% if valores.ingredientes %}{{ valores.ingredientes }}{% elif receita %}{{ receita.ingredientes }}{% endif %}</textarea>
+
+<label class="label-input" for="modo_preparo">Modo de preparo:</label>
+<p class="ajuda-campo" id="ajuda-preparo">Um passo por linha, na ordem. Os passos aparecem numerados na receita.</p>
+<textarea id="modo_preparo" name="modo_preparo" rows="7" required aria-describedby="ajuda-preparo"
+    placeholder="Misture os ingredientes secos.&#10;Adicione os ovos e mexa bem.&#10;Asse por 40 minutos."
+    {% if campo_erro == 'modo_preparo' %}aria-invalid="true" class="campo-erro"{% endif %}>{% if valores.modo_preparo %}{{ valores.modo_preparo }}{% elif receita %}{{ receita.modo_preparo }}{% endif %}</textarea>
+
+<fieldset class="campos-opcionais">
+    <legend>Informações rápidas (opcional)</legend>
+    {% include 'partials/_campos_infos.html' %}
+</fieldset>

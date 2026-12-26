@@ -1,132 +1,97 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Entre ou crie sua conta no Receitas para compartilhar.">
+    <meta name="robots" content="noindex, nofollow">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/login.css' %}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="{% static 'css/melhorias.css' %}">
-
-
     <link rel="shortcut icon" href="{% static './img/pinguim.png' %}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap" rel="stylesheet">
-    <title>Entrar / Cadastrar</title>
+    <title>Entrar · Receitas para compartilhar</title>
 </head>
-
 <body class="body-login">
-    <!-- Preloader -->
-    <div id="preloader">
-        <i class="circle-preloader"></i>
-        <img src="{% static 'img/hamburguer.png' %}" alt="">
-    </div>
-
     <section id="login">
-
+        <p class="voltar-linha voltar-login">
+            <a class="botao-voltar" href="{% url 'receitas:index' %}">&larr; Voltar às receitas</a>
+        </p>
 
         {% if messages %}
         {% for message in messages %}
-        <div class="alert {{ message.tags }}">
-            {{ message|safe }}
-        </div>
+        <div class="alert {{ message.tags }}" role="alert">{{ message|safe }}</div>
         {% endfor %}
-        {{ messages.clear }}
         {% endif %}
 
         <div class="header">
-            <a href="{% url 'receitas:loginUser' %}" class="logo" rel="next" target="_self">
-                <img src="{% static 'img/pinguim.png' %}" alt="logo">
+            <a href="{% url 'receitas:index' %}" class="logo" aria-label="Receitas para compartilhar — página inicial">
+                <img src="{% static 'img/pinguim.png' %}" alt="">
             </a>
-            <h1>Receitas para <br> compartilhar</h1>
+            <p class="nome-site-login">Receitas para <br> compartilhar</p>
             <div class="toogle">
-                <h6>
-                    <span>Entrar</span>
-                    <label class="switch">
-                        <input id="log" name="log" class="inpt" type="checkbox">
-                        <span class="slider"></span>
-                    </label>
-                    <span>Cadastrar</span>
-                </h6>
+                <span id="rotulo-entrar">Entrar</span>
+                <label class="switch">
+                    <input id="log" name="log" class="inpt" type="checkbox"
+                           aria-label="Alternar entre entrar e criar conta">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+                <span id="rotulo-cadastrar">Cadastrar</span>
             </div>
         </div>
 
         <div id="container">
-            <!-- Formulário de Login -->
             <div class="login active" id="login-form">
                 <form action="{% url 'receitas:loginUser' %}" method="POST" id="form-login">
                     {% csrf_token %}
                     <h1>Entrar</h1>
-                    <input type="text" name="username" placeholder="Usuário" id="userInputEntrar" required="required"
-                        autocomplete="username" />
-
-                    <!-- id="emailInputEntrar" -->
+                    <label class="rotulo-login" for="userInputEntrar">Usuário</label>
+                    <input type="text" name="username" placeholder="Seu usuário" id="userInputEntrar" required
+                        autocomplete="username">
+                    <label class="rotulo-login" for="senhaEntrar">Senha</label>
                     <div class="password-container">
-                        <input type="password" name="password" class="senha" placeholder="Senha" required="required"
-                            autocomplete="current-password" />
-
-                        <i class="fa-regular fa-eye-slash eye-icon" aria-hidden="true"
-                            onclick="togglePasswordVisibility(this)"></i>
+                        <input type="password" name="password" class="senha" id="senhaEntrar"
+                            placeholder="Sua senha" required autocomplete="current-password">
+                        <button type="button" class="eye-button" aria-label="Mostrar senha" aria-pressed="false">
+                            <span aria-hidden="true">Mostrar</span>
+                        </button>
                     </div>
-
-                    <button type="submit" class="btn-primary">
-                        <span class="transition"></span>
-                        <span class="gradient"></span>
-                        <span class="label">Entrar</span>
-                    </button>
-
-                    <p class="link"><a href="{% url 'receitas:loginUser' %}">Esqueceu sua senha?</a></p>
-
+                    <button type="submit" class="btn-primary"><span class="label">Entrar</span></button>
+                    <p class="link"><a href="{% url 'receitas:password_reset' %}">Esqueceu sua senha?</a></p>
                 </form>
             </div>
 
-            <!-- Formulário de Cadastro -->
-            <div class="cadastro" id="cadastro-form">
-
+            <div class="cadastro" id="cadastro-form" hidden>
                 <form action="{% url 'receitas:cadastroUser' %}" method="POST" id="form-cadastro">
                     {% csrf_token %}
-
-                    <h1>Cadastro</h1>
-
-                    <input type="text" name="username" placeholder="Usuário" id="username" required="required"
-                        autocomplete="username" />
-
-                    <input type="email" 
-                        name="email" 
-                        placeholder="E-mail" 
-                        id="emailInputCadastrar"
-                        autocomplete="email" 
-                    />
-
+                    <h2 class="titulo-form-login">Criar conta</h2>
+                    <label class="rotulo-login" for="username">Usuário</label>
+                    <input type="text" name="username" placeholder="Escolha um usuário" id="username" required
+                        autocomplete="username">
+                    <label class="rotulo-login" for="emailInputCadastrar">E-mail</label>
+                    <input type="email" name="email" placeholder="voce@exemplo.com" id="emailInputCadastrar"
+                        autocomplete="email" aria-describedby="ajuda-email">
+                    <p class="ajuda-campo ajuda-login" id="ajuda-email">Use um e-mail válido: é para ele que vai a recuperação de senha.</p>
+                    <label class="rotulo-login" for="senhaCadastrar">Senha</label>
                     <div class="password-container">
-                        <input type="password" name="password" class="senha" placeholder="Senha" required="required"
-                            autocomplete="new-password" oninput="checkPassword(this)" />
-
-                        <i class="fa-regular fa-eye-slash eye-icon" aria-hidden="true"
-                            onclick="togglePasswordVisibility(this)"></i>
-
+                        <input type="password" name="password" class="senha" id="senhaCadastrar"
+                            placeholder="Crie uma senha" required autocomplete="new-password">
+                        <button type="button" class="eye-button" aria-label="Mostrar senha" aria-pressed="false">
+                            <span aria-hidden="true">Mostrar</span>
+                        </button>
                     </div>
-
-
-                    <!-- Confirmação de Senha -->
+                    <label class="rotulo-login" for="confirmarSenha">Confirmar senha</label>
                     <div class="password-container">
-                        <input type="password" name="confirmPassword" class="senha" 
-                            placeholder="Confirmar Senha" id="confirmarSenha"
-                            data-tipo="senha" required="required" autocomplete="new-password"
-                            oninput="checkPassword(this)" />
-
-                        <i class="fa-regular fa-eye-slash eye-icon" 
-                            aria-hidden="true"
-                            onclick="togglePasswordVisibility(this)">
-                        </i>
+                        <input type="password" name="confirmPassword" class="senha" id="confirmarSenha"
+                            placeholder="Repita a senha" required autocomplete="new-password">
+                        <button type="button" class="eye-button" aria-label="Mostrar senha" aria-pressed="false">
+                            <span aria-hidden="true">Mostrar</span>
+                        </button>
                     </div>
-
                     <div>
                         <p class="password_instructions_tit">A senha deve conter:</p>
                         <p class="password_instructions">
@@ -137,33 +102,11 @@
                             1 número.
                         </p>
                     </div>
-
-                    <button type="submit" class="btn-primary ">
-                        <span class="transition"></span>
-                        <span class="gradient"></span>
-                        <span class="label">Cadastrar</span>
-                    </button>
-
+                    <button type="submit" class="btn-primary"><span class="label">Cadastrar</span></button>
                 </form>
             </div>
         </div>
     </section>
-
-    <!-- fontawesome -->
-    <script src="https://kit.fontawesome.com/7ae77fe78b.js" crossorigin="anonymous"></script>
-
-    <!-- ##### Javascript Files ##### -->
-    <script defer src="{% static 'js/script.js' %}"></script>
-
-    <!-- jQuery-3.6.0 js / Preloader -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-    <!-- Preloader js -->
-    <script src="{% static 'js/preloader.js' %}"></script>
-
-    <!-- bootstrap -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
-
+    <script src="{% static 'js/script.js' %}" defer></script>
 </body>
-
 </html>

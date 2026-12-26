@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Link enviado · Receitas para compartilhar{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow" />{% endblock %}
+{% block content %}
+<main>
+  <div class="titulo"><h1>Confira seu e-mail</h1>
+  <h2>Se existir uma conta com esse e-mail, o link para criar uma senha nova está a caminho. Veja também a caixa de spam.</h2></div>
+  <p class="voltar-linha voltar-centro"><a class="botao-voltar" href="{% url 'receitas:loginUser' %}">&larr; Voltar para entrar</a></p>
+</main>
+{% endblock %}

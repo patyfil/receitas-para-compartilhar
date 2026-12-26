@@ -1,6 +1,8 @@
+import json
 import unicodedata
+from xml.sax.saxutils import escape as xml_escape
 
-from django.http import Http404, HttpResponseForbidden
+from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
@@ -99,10 +101,37 @@ def receita(request, receitaId):
         if not (request.user.is_staff or request.user == receita_unica.usuario):
             raise Http404('Receita não encontrada.')
 
+    ingredientes = [linha.strip() for linha in receita_unica.ingredientes.splitlines() if linha.strip()]
+    passos = [linha.strip() for linha in receita_unica.modo_preparo.splitlines() if linha.strip()]
+    # Schema.org Recipe só com dados reais da receita (sem avaliação inventada).
+    dados_estruturados = {
+        '@context': 'https://schema.org',
+        '@type': 'Recipe',
+        'name': receita_unica.titulo,
+        'description': receita_unica.subtitulo,
+        'recipeIngredient': ingredientes,
+        'recipeInstructions': [
+            {'@type': 'HowToStep', 'text': passo} for passo in passos],
+        'url': request.build_absolute_uri(),
+    }
+    if receita_unica.imagem:
+        dados_estruturados['image'] = [
+            f'{request.scheme}://{request.get_host()}{receita_unica.imagem.url}']
+    if receita_unica.categoria:
+        dados_estruturados['recipeCategory'] = receita_unica.categoria.nome
+    if receita_unica.usuario:
+        dados_estruturados['author'] = {
+            '@type': 'Person', 'name': receita_unica.usuario.username}
+    if receita_unica.tempo_preparo_minutos:
+        dados_estruturados['totalTime'] = f'PT{receita_unica.tempo_preparo_minutos}M'
+    if receita_unica.porcoes:
+        dados_estruturados['recipeYield'] = f'{receita_unica.porcoes} porções'
+
     context = {
+        'dados_estruturados': json.dumps(dados_estruturados, ensure_ascii=False),
         'receita': receita_unica,
-        'ingredientes': receita_unica.ingredientes.split('\n'),
-        'modo_preparo': receita_unica.modo_preparo.split('\n'),
+        'ingredientes': ingredientes,
+        'modo_preparo': passos,
         'user': request.user,
         'receita_usuario': receita_unica.usuario,
         'menuItems': menu_items(request)['menu_items'],
@@ -125,17 +154,17 @@ def ler_inteiro_opcional(request, campo, rotulo, minimo=1, maximo=None):
 
 
 def ler_campos_receita(request):
-    """Campos comuns de cadastrar/editar. Devolve (dados, erro)."""
+    """Campos comuns de cadastrar/editar. Devolve (dados, erro, campo_do_erro)."""
     tempo, erro = ler_inteiro_opcional(
         request, 'tempo_preparo_minutos', 'O tempo de preparo', maximo=10080)
     if erro:
-        return None, erro
+        return None, erro, 'tempo_preparo_minutos'
     porcoes, erro = ler_inteiro_opcional(request, 'porcoes', 'As porções', maximo=1000)
     if erro:
-        return None, erro
+        return None, erro, 'porcoes'
     dificuldade = (request.POST.get('dificuldade') or '').strip()
     if dificuldade and dificuldade not in models.Receita.Dificuldade.values:
-        return None, 'Escolha uma dificuldade válida.'
+        return None, 'Escolha uma dificuldade válida.', 'dificuldade'
     dados = {
         'titulo': (request.POST.get('titulo') or '').strip(),
         'subtitulo': (request.POST.get('subtitulo') or '').strip(),
@@ -145,10 +174,11 @@ def ler_campos_receita(request):
         'porcoes': porcoes,
         'dificuldade': dificuldade,
     }
-    if not dados['titulo'] or not dados['ingredientes'].strip() \
-            or not dados['modo_preparo'].strip():
-        return None, 'Preencha o título, os ingredientes e o modo de preparo.'
-    return dados, None
+    for campo, rotulo in (('titulo', 'o título'), ('ingredientes', 'os ingredientes'),
+                          ('modo_preparo', 'o modo de preparo')):
+        if not dados[campo].strip():
+            return None, f'Preencha {rotulo}.', campo
+    return dados, None, None
 
 
 def ler_categoria(request):
@@ -167,18 +197,31 @@ def ler_categoria(request):
     return None, 'A categoria escolhida não existe.'
 
 
+def valores_digitados(request):
+    """O que a pessoa digitou, para o formulário não apagar tudo em caso de erro."""
+    if request.method != 'POST':
+        return {}
+    campos = ('categoria', 'titulo', 'subtitulo', 'ingredientes', 'modo_preparo',
+              'tempo_preparo_minutos', 'porcoes', 'dificuldade')
+    return {campo: request.POST.get(campo, '') for campo in campos}
+
+
 # Criação de uma nova receita (só com conta; entra aguardando aprovação)
 
 @login_required
 def createReceita(request):
+    campo_erro = None
     if request.method == 'POST':
-        dados, erro = ler_campos_receita(request)
+        dados, erro, campo_erro = ler_campos_receita(request)
         categoria, erro_categoria = (None, None) if erro else ler_categoria(request)
+        if erro_categoria:
+            campo_erro = 'categoria'
         imagem = request.FILES.get('imagem')
 
         if erro or erro_categoria:
             messages.error(request, erro or erro_categoria)
         elif not imagem:
+            campo_erro = 'imagem'
             messages.error(request, 'Envie uma foto da receita.')
         else:
             nova_receita = models.Receita(
@@ -193,6 +236,7 @@ def createReceita(request):
             try:
                 nova_receita.save()
             except ValueError:
+                campo_erro = 'imagem'
                 messages.error(request, 'O arquivo enviado não é uma imagem válida.')
             else:
                 if nova_receita.status == models.Receita.Status.APROVADA:
@@ -207,6 +251,9 @@ def createReceita(request):
         'categorias': models.Categoria.objects.all(),
         'categorias_padrao': CATEGORIAS_PADRAO,
         'dificuldades': models.Receita.Dificuldade.choices,
+        'receita': None,
+        'valores': valores_digitados(request),
+        'campo_erro': campo_erro,
         'menuItems': menu_items(request)['menu_items'],
     }
     return render(request, 'receitas/cadastro.html', context)
@@ -235,9 +282,12 @@ def updateReceita(request, receitaId):
     if request.user != receita.usuario and not request.user.is_staff:
         return HttpResponseForbidden("Você não tem permissão para editar esta receita.")
 
+    campo_erro = None
     if request.method == 'POST':
-        dados, erro = ler_campos_receita(request)
+        dados, erro, campo_erro = ler_campos_receita(request)
         categoria, erro_categoria = (None, None) if erro else ler_categoria(request)
+        if erro_categoria:
+            campo_erro = 'categoria'
         if erro or erro_categoria:
             messages.error(request, erro or erro_categoria)
         else:
@@ -252,6 +302,10 @@ def updateReceita(request, receitaId):
             try:
                 receita.save()
             except ValueError:
+                campo_erro = 'imagem'
+                # Recarrega do banco: a tela mostra o digitado via 'valores',
+                # sem misturar com alterações que não foram salvas.
+                receita = get_object_or_404(models.Receita, id=receitaId)
                 messages.error(request, 'O arquivo enviado não é uma imagem válida.')
             else:
                 if request.user.is_staff:
@@ -267,6 +321,8 @@ def updateReceita(request, receitaId):
         'categorias': categorias,
         'categorias_padrao': CATEGORIAS_PADRAO,
         'dificuldades': models.Receita.Dificuldade.choices,
+        'valores': valores_digitados(request),
+        'campo_erro': campo_erro,
         'menuItems': menu_items(request)['menu_items'],
     }
     return render(request, 'receitas/editarReceita.html', context)
@@ -415,3 +471,36 @@ def cadastroUser(request):
             messages.add_message(request, constants.ERROR,
                                  'Erro ao criar conta')
             return redirect('receitas:cadastroUser')
+
+
+# SEO: robots.txt e sitemap.xml (só receitas aprovadas)
+
+def robots_txt(request):
+    linhas = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /admin/',
+        'Disallow: /login/',
+        'Disallow: /cadastroUser/',
+        'Disallow: /recuperar-senha/',
+        'Disallow: /minhas-receitas/',
+        'Disallow: /moderacao/',
+        'Disallow: /search/',
+        '',
+        f"Sitemap: {request.scheme}://{request.get_host()}/sitemap.xml",
+        '',
+    ]
+    return HttpResponse('\n'.join(linhas), content_type='text/plain; charset=utf-8')
+
+
+def sitemap_xml(request):
+    base = f'{request.scheme}://{request.get_host()}'
+    urls = [f'{base}/']
+    urls += [f'{base}/receita/{receita.id}/detail/'
+             for receita in receitas_publicas()]
+    itens = ''.join(
+        f'<url><loc>{xml_escape(url)}</loc></url>' for url in urls)
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+           f'{itens}</urlset>')
+    return HttpResponse(xml, content_type='application/xml; charset=utf-8')

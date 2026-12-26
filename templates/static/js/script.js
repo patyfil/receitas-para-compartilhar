@@ -1,88 +1,144 @@
-// Função para alternar o formulário ativo
-function toggleForm() {
-    const switchInput = document.getElementById('log');
-    const loginForm = document.getElementById('login-form');
-    const cadastroForm = document.getElementById('cadastro-form');
+// Receitas para compartilhar — sem bibliotecas externas.
+(function () {
+    'use strict';
 
-    const isCadastroFormActive = switchInput.checked;
-
-    if (isCadastroFormActive) {
-        loginForm.style.display = 'none';
-        cadastroForm.style.display = 'block';
-    } else {
-        loginForm.style.display = 'block';
-        cadastroForm.style.display = 'none';
+    /* Entrar / criar conta: alterna os dois formulários */
+    var switchInput = document.getElementById('log');
+    var loginForm = document.getElementById('login-form');
+    var cadastroForm = document.getElementById('cadastro-form');
+    function toggleForm() {
+        if (!switchInput || !loginForm || !cadastroForm) return;
+        var cadastro = switchInput.checked;
+        loginForm.hidden = cadastro;
+        cadastroForm.hidden = !cadastro;
+        document.title = (cadastro ? 'Criar conta' : 'Entrar') +
+            ' · Receitas para compartilhar';
     }
-}
-
-// Função para checar padrão de senha
-function checkPassword(input) {
-    const password = input.value;
-    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[^\W_]{6,12}$/;
-
-    if (!regex.test(password)) {
-        input.setCustomValidity(`
-        A senha deve conter:
-            Entre 6 a 12 caracteres;
-            Não deve conter símbolos;
-            1 letra maiúscula;
-            1 letra minúscula;
-            1 número.
-        `);
-    } else {
-        input.setCustomValidity("");
-    }
-}
-
-// Função para alternar visibilidade da senha (ícone)
-function togglePasswordVisibility(icon) {
-    const passwordInput = icon.previousElementSibling;
-
-    if (passwordInput.type === "password") {
-        passwordInput.type = "text";
-        icon.classList.remove("fa-eye-slash");
-        icon.classList.add("fa-eye");
-    } else {
-        passwordInput.type = "password";
-        icon.classList.remove("fa-eye");
-        icon.classList.add("fa-eye-slash");
-    }
-}
-
-// Função para converter o texto do campo de e-mail em minúsculas
-function convertToLowerCase(event) {
-    event.target.value = event.target.value.toLowerCase();
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    // Adicione um ouvinte de evento para alternar o formulário quando o switch é alterado
-    const switchInput = document.getElementById('log');
     if (switchInput) {
         switchInput.addEventListener('change', toggleForm);
+        toggleForm();
     }
 
-    // Defina o estado inicial com base na posição do switch
-    toggleForm();
+    /* Regras da senha no cadastro */
+    function checkPassword(input) {
+        var regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[^\W_]{6,12}$/;
+        input.setCustomValidity(regex.test(input.value) ? '' :
+            'A senha deve ter entre 6 e 12 caracteres, sem símbolos, ' +
+            'com 1 letra maiúscula, 1 minúscula e 1 número.');
+    }
+    ['senhaCadastrar', 'confirmarSenha'].forEach(function (id) {
+        var input = document.getElementById(id);
+        if (input) input.addEventListener('input', function () { checkPassword(input); });
+    });
 
-    // Adicione ouvinte de evento para a senha no formulário de cadastro
-    const senhaInputCadastrar = document.getElementById("senhaInputCadastrar");
-    const senhaConfirmInput = document.getElementById("senhaConfirmInput"); 
-    if (senhaInputCadastrar && senhaConfirmInput) {
-        senhaInputCadastrar.addEventListener("input", function () {
-            checkPassword(senhaInputCadastrar);
-            checkPassword(senhaConfirmInput);
+    /* E-mail sempre em minúsculas */
+    var email = document.getElementById('emailInputCadastrar');
+    if (email) {
+        email.addEventListener('input', function () {
+            email.value = email.value.toLowerCase();
         });
     }
 
-    // Adicione ouvinte de evento para a digitação do e-mail no formulário de login
-    const emailInputEntrar = document.getElementById("emailInputEntrar");
-    if (emailInputEntrar) {
-        emailInputEntrar.addEventListener("input", convertToLowerCase);
+    /* Mostrar/ocultar senha (botão focável, com estado) */
+    document.querySelectorAll('.eye-button').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            var input = botao.parentElement.querySelector('input');
+            if (!input) return;
+            var mostrar = input.type === 'password';
+            input.type = mostrar ? 'text' : 'password';
+            botao.setAttribute('aria-pressed', String(mostrar));
+            botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+            botao.querySelector('span').textContent = mostrar ? 'Ocultar' : 'Mostrar';
+            input.focus();
+        });
+    });
+
+    /* Foto da receita: prévia, nome do arquivo e remover */
+    var fotoInput = document.getElementById('imagem');
+    var fotoPrevia = document.getElementById('foto-previa');
+    var fotoNome = document.getElementById('foto-nome');
+    var fotoRemover = document.getElementById('foto-remover');
+    if (fotoInput && fotoPrevia) {
+        fotoInput.addEventListener('change', function () {
+            var arquivo = fotoInput.files && fotoInput.files[0];
+            if (!arquivo) return;
+            var leitor = new FileReader();
+            leitor.onload = function (e) {
+                fotoPrevia.src = e.target.result;
+                fotoPrevia.hidden = false;
+            };
+            leitor.readAsDataURL(arquivo);
+            if (fotoNome) fotoNome.textContent = 'Foto escolhida: ' + arquivo.name;
+            if (fotoRemover) fotoRemover.hidden = false;
+        });
+        if (fotoRemover) {
+            fotoRemover.addEventListener('click', function () {
+                fotoInput.value = '';
+                fotoPrevia.removeAttribute('src');
+                fotoPrevia.hidden = true;
+                fotoRemover.hidden = true;
+                if (fotoNome) fotoNome.textContent = '';
+                fotoInput.focus();
+            });
+        }
     }
 
-    // Adicione ouvinte de evento para a digitação do e-mail no formulário de cadastro
-    const emailInputCadastrar = document.getElementById("emailInputCadastrar");
-    if (emailInputCadastrar) {
-        emailInputCadastrar.addEventListener("input", convertToLowerCase);
+    /* Imprimir a receita */
+    var botaoImprimir = document.getElementById('botao-imprimir');
+    if (botaoImprimir) {
+        botaoImprimir.addEventListener('click', function () { window.print(); });
     }
-});
+
+    /* Compartilhar: folha do aparelho quando existe; senão copia o link */
+    var botaoCompartilhar = document.getElementById('botao-compartilhar');
+    var feedback = document.getElementById('compartilhar-feedback');
+    if (botaoCompartilhar) {
+        botaoCompartilhar.addEventListener('click', function () {
+            var dados = {
+                title: botaoCompartilhar.dataset.titulo,
+                text: botaoCompartilhar.dataset.titulo + ' — Receitas para compartilhar',
+                url: botaoCompartilhar.dataset.url
+            };
+            if (navigator.share) {
+                navigator.share(dados).catch(function () { /* pessoa desistiu */ });
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(dados.url).then(function () {
+                    if (feedback) feedback.textContent = 'Link copiado!';
+                }, function () {
+                    if (feedback) feedback.textContent = 'Copie o link: ' + dados.url;
+                });
+            } else if (feedback) {
+                feedback.textContent = 'Copie o link: ' + dados.url;
+            }
+        });
+    }
+
+    /* Modo cozinhar: letra maior, checklist e tela acesa (Wake Lock) */
+    var botaoCozinhar = document.getElementById('botao-cozinhar');
+    var dica = document.getElementById('dica-cozinhar');
+    var wakeLock = null;
+    function pedirWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        navigator.wakeLock.request('screen').then(function (lock) {
+            wakeLock = lock;
+        }).catch(function () { /* aparelho não permitiu; segue sem */ });
+    }
+    function soltarWakeLock() {
+        if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+    }
+    if (botaoCozinhar) {
+        botaoCozinhar.addEventListener('click', function () {
+            var ligado = document.body.classList.toggle('modo-cozinhar');
+            botaoCozinhar.setAttribute('aria-pressed', String(ligado));
+            botaoCozinhar.textContent = ligado ? 'Sair do modo cozinhar' : 'Modo cozinhar';
+            if (dica) dica.hidden = !ligado;
+            if (ligado) pedirWakeLock(); else soltarWakeLock();
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' &&
+                document.body.classList.contains('modo-cozinhar')) {
+                pedirWakeLock();
+            }
+        });
+    }
+})();

@@ -359,3 +359,157 @@ class MenuTests(ReceitasTestCase):
             reverse('receitas:search'), {'categoria': 'Massas'})
         self.assertContains(resposta, 'chip chip-ativo')
         self.assertContains(resposta, 'aria-current="true"')
+
+
+
+class AuditoriaUxTests(ReceitasTestCase):
+    """Itens 1–15 da auditoria UX/UI aprovada em 2026-12-26."""
+
+    def test_sem_avaliacao_falsa_e_com_acoes_no_detalhe(self):
+        receita = self.criar_receita()
+        resposta = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        self.assertNotContains(resposta, '3.7 de 5')
+        self.assertNotContains(resposta, 'classificações globais')
+        self.assertNotContains(resposta, 'Avalie a receita')
+        for texto in ('Imprimir', 'Compartilhar', 'Modo cozinhar',
+                      'Voltar às receitas'):
+            self.assertContains(resposta, texto)
+        # Ingredientes e passos são itens de lista de verdade
+        self.assertContains(resposta, '<li>', count=7)  # menu (3) + 3 ingredientes + 1 passo
+        self.assertContains(resposta, 'alt="Foto de Lasanha de frango"')
+
+    def test_titulo_da_aba_e_open_graph(self):
+        receita = self.criar_receita()
+        resposta = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(
+            resposta, '<title>Lasanha de frango · Receitas para compartilhar</title>')
+        self.assertContains(resposta, 'property="og:title"')
+        self.assertContains(resposta, 'property="og:image"')
+        self.assertContains(resposta, 'Receita de domingo')
+
+    def test_rodape_com_contatos_reais_e_ano(self):
+        resposta = self.client.get(reverse('receitas:index'))
+        self.assertContains(resposta, 'mailto:patyfil@gmail.com')
+        self.assertContains(resposta, 'https://wa.me/5548984260040')
+        self.assertContains(resposta, 'https://www.instagram.com/laboratorio.maker/')
+        self.assertContains(resposta, '@laboratorio.maker')
+        self.assertNotContains(resposta, 'seuemail@example.com')
+        self.assertNotContains(resposta, 'SEU_NUMERO_DE_TELEFONE')
+
+    def test_sem_bibliotecas_pesadas_nem_preloader(self):
+        receita = self.criar_receita()
+        for url in (reverse('receitas:index'),
+                    reverse('receitas:receita', args=[receita.id]),
+                    reverse('receitas:loginUser')):
+            resposta = self.client.get(url)
+            for proibido in ('bootstrap', 'jquery', 'fontawesome', 'preloader'):
+                self.assertNotContains(resposta, proibido)
+
+    def test_uma_busca_so_na_inicial(self):
+        resposta = self.client.get(reverse('receitas:index'))
+        self.assertContains(resposta, 'id="busca-q"', count=1)
+        self.assertNotContains(resposta, 'id="search"')
+
+    def test_cartao_foto_e_titulo_clicaveis_sem_botao_dentro_de_link(self):
+        receita = self.criar_receita()
+        resposta = self.client.get(reverse('receitas:index'))
+        url = reverse('receitas:receita', args=[receita.id])
+        self.assertContains(resposta, f'href="{url}"', count=3)  # foto, título, botão
+        self.assertNotContains(resposta, '<button type="submit" class="btn-sec">')
+
+    def test_erro_no_formulario_preserva_o_digitado(self):
+        self.client.force_login(self.autora)
+        dados = self.dados_formulario(tempo_preparo_minutos='abc')
+        resposta = self.client.post(reverse('receitas:createReceita'), dados)
+        self.assertContains(resposta, 'value="Bolo de cenoura"')
+        self.assertContains(resposta, 'cenoura')
+        self.assertContains(resposta, 'Misture e asse.')
+        self.assertContains(resposta, 'aria-invalid="true"')
+        self.assertEqual(models.Receita.objects.count(), 0)
+
+    def test_erro_na_edicao_preserva_o_digitado(self):
+        receita = self.criar_receita()
+        self.client.force_login(self.autora)
+        resposta = self.client.post(
+            reverse('receitas:updateReceita', args=[receita.id]),
+            self.dados_formulario(titulo='', imagem=''))
+        self.assertContains(resposta, 'cenoura')
+        receita.refresh_from_db()
+        self.assertEqual(receita.titulo, 'Lasanha de frango')
+
+    def test_formulario_guiado(self):
+        self.client.force_login(self.autora)
+        resposta = self.client.get(reverse('receitas:createReceita'))
+        self.assertContains(resposta, 'Um ingrediente por linha')
+        self.assertContains(resposta, 'Um passo por linha')
+        self.assertContains(resposta, 'Enviar para aprovação')
+        self.assertContains(resposta, 'id="foto-previa"')
+
+    def test_login_com_rotulos_voltar_e_olho_focavel(self):
+        resposta = self.client.get(reverse('receitas:loginUser'))
+        self.assertContains(resposta, 'Voltar às receitas')
+        self.assertContains(resposta, '<label class="rotulo-login" for="userInputEntrar">')
+        self.assertContains(resposta, 'class="eye-button"')
+        self.assertContains(resposta, reverse('receitas:password_reset'))
+
+    def test_recuperacao_de_senha_envia_link(self):
+        from django.core import mail
+        User.objects.create_user('comemail', email='comemail@exemplo.com',
+                                 password='Senha123')
+        resposta = self.client.post(reverse('receitas:password_reset'),
+                                    {'email': 'comemail@exemplo.com'})
+        self.assertRedirects(resposta, reverse('receitas:password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('/recuperar-senha/', mail.outbox[0].body)
+
+    def test_recuperacao_com_link_troca_a_senha(self):
+        from django.core import mail
+        usuario = User.objects.create_user(
+            'comemail', email='comemail@exemplo.com', password='Senha123')
+        self.client.post(reverse('receitas:password_reset'),
+                         {'email': 'comemail@exemplo.com'})
+        link = [linha for linha in mail.outbox[0].body.splitlines()
+                if '/recuperar-senha/' in linha][0].strip()
+        caminho = '/' + link.split('/', 3)[3]
+        resposta = self.client.get(caminho)
+        self.assertEqual(resposta.status_code, 302)  # token vai para a sessão
+        resposta = self.client.post(resposta.url, {
+            'new_password1': 'NovaSenha456', 'new_password2': 'NovaSenha456'})
+        self.assertRedirects(resposta, reverse('receitas:password_reset_complete'))
+        usuario.refresh_from_db()
+        self.assertTrue(usuario.check_password('NovaSenha456'))
+
+
+
+class SeoTests(ReceitasTestCase):
+    def test_canonical_lang_e_meta_na_inicial(self):
+        resposta = self.client.get(reverse('receitas:index'))
+        self.assertContains(resposta, '<html lang="pt-BR">')
+        self.assertContains(resposta, 'rel="canonical"')
+        self.assertContains(resposta, 'name="description"')
+        self.assertContains(resposta, 'property="og:title"')
+
+    def test_json_ld_recipe_sem_avaliacao_falsa(self):
+        receita = self.criar_receita(tempo_preparo_minutos=60, porcoes=8)
+        resposta = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(resposta, 'application/ld+json')
+        self.assertContains(resposta, '"@type": "Recipe"')
+        self.assertContains(resposta, '"totalTime": "PT60M"')
+        self.assertContains(resposta, '"recipeYield": "8 porções"')
+        self.assertNotContains(resposta, 'aggregateRating')
+
+    def test_robots_e_sitemap_so_aprovadas(self):
+        aprovada = self.criar_receita()
+        pendente = self.criar_receita(titulo='Pendente', status='pendente')
+        robots = self.client.get('/robots.txt')
+        self.assertEqual(robots.status_code, 200)
+        self.assertContains(robots, 'Sitemap:')
+        sitemap = self.client.get('/sitemap.xml')
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertContains(sitemap, f'/receita/{aprovada.id}/detail/')
+        self.assertNotContains(sitemap, f'/receita/{pendente.id}/detail/')
+
+    def test_login_noindex_e_um_h1(self):
+        resposta = self.client.get(reverse('receitas:loginUser'))
+        self.assertContains(resposta, 'name="robots" content="noindex, nofollow"')
+        self.assertContains(resposta, '<h1>', count=1)

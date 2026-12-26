@@ -8,14 +8,6 @@
       <img src="{% static 'img/logo.png' %}" alt="Receitas para compartilhar" />
     </a>
 
-    <form action="{% url 'receitas:search' %}" method="GET" class="search-form" role="search">
-      <label class="sr-only" for="search">Procurar uma receita</label>
-      <input type="search" name="q" id="search" class="search-input"
-        placeholder="Procurar uma receita" value="{{ search_value }}" />
-      <button type="submit" class="search-button" aria-label="Buscar">
-        <i class="fa-solid fa-magnifying-glass lupa" aria-hidden="true"></i>
-      </button>
-    </form>
 
     {% if user.is_authenticated %}
     <div class="area-usuario">

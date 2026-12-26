@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Senha trocada · Receitas para compartilhar{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow" />{% endblock %}
+{% block content %}
+<main>
+  <div class="titulo"><h1>Senha trocada!</h1>
+  <h2>Agora é só entrar com a senha nova.</h2></div>
+  <p class="voltar-linha voltar-centro"><a class="btn-sec acao-detalhe" href="{% url 'receitas:loginUser' %}">Entrar</a></p>
+</main>
+{% endblock %}

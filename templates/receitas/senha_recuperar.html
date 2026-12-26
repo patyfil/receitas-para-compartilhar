@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Recuperar senha · Receitas para compartilhar{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow" />{% endblock %}
+{% block content %}
+<main>
+  <p class="voltar-linha"><a class="botao-voltar" href="{% url 'receitas:loginUser' %}">&larr; Voltar para entrar</a></p>
+  <div class="titulo"><h1>Recuperar senha</h1>
+  <h2>Informe o e-mail da sua conta e enviaremos um link para criar uma senha nova.</h2></div>
+  <form class="form-cadastro" method="post">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger" role="alert">Confira o e-mail informado.</div>{% endif %}
+    <label class="label-input" for="id_email">E-mail da conta:</label>
+    {{ form.email }}
+    <button type="submit" class="btn-primary"><span class="label">Enviar link de recuperação</span></button>
+  </form>
+</main>
+{% endblock %}
