@@ -61,35 +61,6 @@ h3.categoria-receita {
 }
 
 
-/* Estilização da avaliação */
-
-/* TOPO */
-.avaliacao-clientes {
-    margin-top: 20px;
-    display: flex;
-    flex-direction: column;
-    align-self: flex-start;
-    align-items: start;
-}
-
-.estrelas-e-classificacao {
-    display: flex;
-    align-items: center;
-    /* Alinhar verticalmente */
-}
-
-.estrelas-clientes {
-    margin: 10px 10px 10px 0;
-}
-
-.estrelas-clientes .fa-star,
-.estrelas-clientes .fa-star-half-stroke {
-    color: gold;
-}
-
-.legenda-classificacao {
-    margin-bottom: 10px;
-}
 
 .categoria-receita p {
     font-weight: bold;
@@ -100,67 +71,6 @@ h3.categoria-receita {
 }
 
 
-/* Avaliação star final da pg */
-.avaliacao {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    margin: 50px 0;
-}
-
-.avaliar {
-    width: 314px;
-    height: 56px;
-    border-radius: 8px;
-    text-align: start;
-    padding-left: 20px;
-}
-
-.avaliacao h4 {
-    color: var(--cinza-escuro);
-    font-weight: 600;
-    text-align: center;
-    margin: 8px;
-}
-
-.avaliacao p {
-    font-size: 16px;
-    font-weight: 400;
-    text-align: center;
-}
-
-
-/* Estrelas */
-.estrelas {
-    display: flex;
-    justify-content: center;
-    font-size: 24px;
-    margin: 10px 0;
-    width: 250px;
-}
-
-/* Estrelas amarelas */
-.estrelas .fas.fa-star {
-    font-size: 24px;
-    margin: 10px 10px;
-}
-
-/* Legendas Ruim e Ótimo */
-.legendas {
-    display: flex;
-    justify-content: space-between;
-    font-weight: 500;
-    font-size: 14px;
-    text-align: center;
-    margin-top: 5px;
-    width: 250px;
-}
-
-/* Parágrafos Ruim e Ótimo */
-.legendas p {
-    margin: 0;
-}
 
 
 /* MOBILE */

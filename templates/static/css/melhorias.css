@@ -847,12 +847,6 @@ h3.categoria-receita {
     width: min(730px, calc(100% - 32px));
 }
 
-.avaliacao-clientes {
-    margin: 0 0 var(--espaco-2);
-    gap: 4px;
-    line-height: 1.5;
-}
-
 #conteudo-receita img {
     margin: 0 0 var(--espaco-3);
     border-radius: 12px;
@@ -1410,4 +1404,3 @@ body.modo-cozinhar .lista-check li { list-style: none; margin-left: 0; }
 .avaliacao-botao-ativo { color: #92400E; background: #FFF4E5; border-color: #92400E; }
 .form-sair { display: inline-flex; margin: 0; }
 button.botao-sair { background: transparent; font: inherit; cursor: pointer; }
-.estrelas { width: auto; }
