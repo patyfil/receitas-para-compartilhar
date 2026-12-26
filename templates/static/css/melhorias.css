@@ -1270,10 +1270,17 @@ a.btn-receita-edicao {
     text-decoration: none;
 }
 
-/* Rodapé: contatos com alvo grande */
-.redes-sociais { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+/* Rodapé: contatos com alvo grande; e-mail e WhatsApp numa linha,
+   Instagram embaixo, centrado */
+.redes-sociais { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
+.redes-linha { display: flex; justify-content: center; align-items: center; gap: 8px; }
 .redes-sociais a { gap: 8px; color: var(--color-pri); font-weight: 600; text-decoration: none; }
 .redes-sociais img { width: 28px; height: 28px; }
+.instagram-rodape { min-height: 44px; padding: 8px 12px; }
+
+/* Crédito em duas linhas limpas, sem quebra no meio */
+.copy { text-align: center; }
+.copy span { display: block; white-space: nowrap; }
 
 /* Login: rótulos visíveis, olho focável, contraste */
 .voltar-login { margin: 0 auto 8px; text-align: left; }

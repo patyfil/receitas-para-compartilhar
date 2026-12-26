@@ -6,17 +6,22 @@
         </a>
     </div>
     <div class="redes-sociais">
-        <a href="mailto:patyfil@gmail.com" aria-label="E-mail: patyfil@gmail.com">
-            <img src="{% static 'img/email.svg' %}" alt="" aria-hidden="true">
-        </a>
-        <a href="https://wa.me/5548984260040" target="_blank" rel="noopener" aria-label="WhatsApp (48) 98426-0040 (abre em nova aba)">
-            <img src="{% static 'img/whatsapp.svg' %}" alt="" aria-hidden="true">
-        </a>
+        <div class="redes-linha">
+            <a href="mailto:patyfil@gmail.com" aria-label="E-mail: patyfil@gmail.com">
+                <img src="{% static 'img/email.svg' %}" alt="" aria-hidden="true">
+            </a>
+            <a href="https://wa.me/5548984260040" target="_blank" rel="noopener" aria-label="WhatsApp (48) 98426-0040 (abre em nova aba)">
+                <img src="{% static 'img/whatsapp.svg' %}" alt="" aria-hidden="true">
+            </a>
+        </div>
         <a class="instagram-rodape" href="https://www.instagram.com/laboratorio.maker/" target="_blank" rel="noopener"
            aria-label="Instagram @laboratorio.maker (abre em nova aba)">
             <img src="{% static 'img/instagram.svg' %}" alt="" aria-hidden="true">
             <span>@laboratorio.maker</span>
         </a>
     </div>
-    <p class="copy">© {% now "Y" %} Receitas para compartilhar · Desenvolvido por Patrícia Mª de Souza</p>
+    <p class="copy">
+        <span>© {% now "Y" %} Receitas para compartilhar</span>
+        <span>Desenvolvido por Patrícia Mª de Souza</span>
+    </p>
 </footer>
