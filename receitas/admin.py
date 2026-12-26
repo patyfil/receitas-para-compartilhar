@@ -29,3 +29,11 @@ class ReceitaAdmin(admin.ModelAdmin):
 class CategoriaAdmin(admin.ModelAdmin):
     list_display = ('id', 'nome')
     search_fields = ('nome',)
+
+
+@admin.register(models.Avaliacao)
+class AvaliacaoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'receita', 'usuario', 'nota', 'atualizada_em')
+    list_filter = ('nota',)
+    search_fields = ('receita__titulo', 'usuario__username')
+    list_per_page = 20

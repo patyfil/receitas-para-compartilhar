@@ -10,7 +10,7 @@
 
   {% if messages %}
   {% for message in messages %}
-  <div class="alert {{ message.tags }}" role="status">{{ message|safe }}</div>
+  <div class="alert {{ message.tags }}" role="status">{{ message }}</div>
   {% endfor %}
   {% endif %}
 
@@ -58,6 +58,7 @@
           <a href="{% url 'receitas:receita' receita.id %}">{{ receita.titulo }}</a>
         </h2>
         <p class="card__meta">{{ receita.categoria }} · por {{ receita.usuario }}</p>
+        {% if receita.avaliacao_total %}{% include 'partials/_estrelas.html' %}{% else %}<p class="avaliacao-vazia avaliacao-vazia-cartao">Seja a primeira pessoa a avaliar</p>{% endif %}
         {% include 'partials/_infos_receita.html' %}
         <p class="receita__descricao">{{ receita.subtitulo }}</p>
         <a class="btn-sec ver-receita-botao" href="{% url 'receitas:receita' receita.id %}">Ver receita</a>

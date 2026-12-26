@@ -326,7 +326,7 @@ class MenuTests(ReceitasTestCase):
         self.assertContains(resposta, 'aria-current="page"')
         # Saudação separada, não é link; Sair continua no menu
         self.assertContains(resposta, 'ola-usuario')
-        self.assertContains(resposta, '>Sair</a>')
+        self.assertContains(resposta, '>Sair</button>')
 
     def test_moderacao_ativa_com_selo_para_staff(self):
         self.criar_receita(titulo='Pendente', status='pendente')
@@ -520,3 +520,150 @@ class SeoTests(ReceitasTestCase):
         resposta = self.client.get(reverse('receitas:loginUser'))
         self.assertContains(resposta, 'name="robots" content="noindex, nofollow"')
         self.assertContains(resposta, '<h1>', count=1)
+
+
+class AvaliacaoTests(ReceitasTestCase):
+    def avaliar(self, receita, nota, usuario=None):
+        if usuario:
+            self.client.force_login(usuario)
+        return self.client.post(
+            reverse('receitas:avaliarReceita', args=[receita.id]),
+            {'nota': str(nota)})
+
+    def test_visitante_nao_avalia_e_ve_convite(self):
+        receita = self.criar_receita()
+        resposta = self.avaliar(receita, 5)
+        self.assertEqual(resposta.status_code, 302)
+        self.assertIn('login', resposta.url)
+        self.assertEqual(models.Avaliacao.objects.count(), 0)
+        pagina = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(pagina, 'Seja a primeira pessoa a avaliar')
+        self.assertContains(pagina, 'para avaliar esta receita')
+        self.assertNotContains(pagina, 'aggregateRating')
+
+    def test_criar_trocar_e_nao_duplicar(self):
+        receita = self.criar_receita()
+        self.avaliar(receita, 4, usuario=self.outra)
+        self.assertEqual(models.Avaliacao.objects.count(), 1)
+        self.avaliar(receita, 2, usuario=self.outra)
+        self.assertEqual(models.Avaliacao.objects.count(), 1)
+        self.assertEqual(models.Avaliacao.objects.get().nota, 2)
+        pagina = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(pagina, 'Sua avaliação: 2 de 5')
+
+    def test_autora_nao_avalia_propria_receita(self):
+        receita = self.criar_receita()
+        self.avaliar(receita, 5, usuario=self.autora)
+        self.assertEqual(models.Avaliacao.objects.count(), 0)
+        pagina = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(pagina, 'Você não avalia a própria receita')
+        self.assertNotContains(pagina, 'avaliacao-botao')
+
+    def test_nota_invalida_nao_grava(self):
+        receita = self.criar_receita()
+        for nota in ('0', '6', 'abc', ''):
+            self.avaliar(receita, nota, usuario=self.outra)
+        self.assertEqual(models.Avaliacao.objects.count(), 0)
+
+    def test_receita_nao_aprovada_nao_recebe_avaliacao(self):
+        receita = self.criar_receita(status='pendente')
+        resposta = self.avaliar(receita, 5, usuario=self.outra)
+        self.assertEqual(resposta.status_code, 404)
+        self.assertEqual(models.Avaliacao.objects.count(), 0)
+
+    def test_media_quantidade_e_meia_estrela(self):
+        receita = self.criar_receita()
+        models.Avaliacao.objects.create(
+            receita=receita, usuario=self.outra, nota=5)
+        models.Avaliacao.objects.create(
+            receita=receita, usuario=self.staff, nota=4)
+        pagina = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        self.assertContains(pagina, '4,5')
+        self.assertContains(pagina, '2 avaliações')
+        self.assertContains(pagina, 'estrela-meia')
+        self.assertEqual(
+            receita.avaliacao_estrelas,
+            ['cheia', 'cheia', 'cheia', 'cheia', 'meia'])
+
+    def test_cartao_mostra_media_real(self):
+        receita = self.criar_receita()
+        models.Avaliacao.objects.create(
+            receita=receita, usuario=self.outra, nota=3)
+        pagina = self.client.get(reverse('receitas:index'))
+        self.assertContains(pagina, 'Avaliação média 3,0 de 5, 1 avaliação')
+
+    def test_schema_so_com_avaliacao_real(self):
+        import json
+        receita = self.criar_receita()
+        pagina = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        dados = json.loads(pagina.context['dados_estruturados'])
+        self.assertNotIn('aggregateRating', dados)
+        models.Avaliacao.objects.create(
+            receita=receita, usuario=self.outra, nota=5)
+        models.Avaliacao.objects.create(
+            receita=receita, usuario=self.staff, nota=4)
+        pagina = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        dados = json.loads(pagina.context['dados_estruturados'])
+        self.assertEqual(dados['aggregateRating']['ratingValue'], 4.5)
+        self.assertEqual(dados['aggregateRating']['ratingCount'], 2)
+
+
+class SegurancaTests(ReceitasTestCase):
+    def test_titulo_com_script_nao_injeta_codigo(self):
+        receita = self.criar_receita(
+            titulo='Bolo</script><script>alert(1)</script>')
+        pagina = self.client.get(reverse('receitas:receita', args=[receita.id]))
+        conteudo = pagina.content.decode()
+        self.assertNotIn('<script>alert(1)</script>', conteudo)
+        self.assertIn('\\u003c/script\\u003e', conteudo)
+
+    def test_mensagem_com_titulo_e_escapada(self):
+        receita = self.criar_receita(
+            titulo='<img src=x onerror=alert(1)>', status='pendente')
+        self.client.force_login(self.staff)
+        pagina = self.client.post(
+            reverse('receitas:aprovarReceita', args=[receita.id]),
+            follow=True)
+        self.assertNotContains(pagina, '<img src=x onerror=alert(1)>')
+        self.assertContains(pagina, '&lt;img src=x')
+
+    def test_logout_so_por_post(self):
+        self.client.force_login(self.autora)
+        resposta = self.client.get(reverse('receitas:logoutUser'))
+        self.assertEqual(resposta.status_code, 405)
+        resposta = self.client.post(reverse('receitas:logoutUser'))
+        self.assertEqual(resposta.status_code, 302)
+
+    def test_login_freia_forca_bruta(self):
+        from django.core.cache import cache
+        cache.clear()
+        url = reverse('receitas:loginUser')
+        for _ in range(5):
+            self.client.post(url, {'username': 'autora', 'password': 'errada'})
+        # Mesmo com a senha certa, espera o freio passar.
+        resposta = self.client.post(
+            url, {'username': 'autora', 'password': 'senha-teste-123'},
+            follow=True)
+        self.assertContains(resposta, 'Muitas tentativas')
+        cache.clear()
+
+    def test_foto_gigante_e_recusada(self):
+        from .imagem import processar_imagem
+        arquivo = SimpleUploadedFile(
+            'foto.jpg', b'x' * (21 * 1024 * 1024), content_type='image/jpeg')
+        with self.assertRaises(ValueError):
+            processar_imagem(arquivo)
+
+    def test_headers_de_seguranca(self):
+        resposta = self.client.get(reverse('receitas:index'))
+        self.assertEqual(resposta.headers.get('X-Content-Type-Options'),
+                         'nosniff')
+        self.assertIn(resposta.headers.get('X-Frame-Options'),
+                      ('DENY', 'SAMEORIGIN'))
+        self.assertTrue(resposta.headers.get('Referrer-Policy'))
+
+    def test_recuperacao_nao_revela_se_email_existe(self):
+        url = reverse('receitas:password_reset')
+        existe = self.client.post(url, {'email': 'ninguem@exemplo.com'})
+        self.assertEqual(existe.status_code, 302)
+        self.assertIn('enviado', existe.url)

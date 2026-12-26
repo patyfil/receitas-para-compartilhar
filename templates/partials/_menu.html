@@ -12,7 +12,10 @@
     {% if user.is_authenticated %}
     <div class="area-usuario">
       <span class="ola-usuario">Olá, <strong>{{ user.username }}</strong></span>
-      <a class="botao-sair" href="{% url 'receitas:logoutUser' %}">Sair</a>
+      <form class="form-sair" method="post" action="{% url 'receitas:logoutUser' %}">
+        {% csrf_token %}
+        <button type="submit" class="botao-sair">Sair</button>
+      </form>
     </div>
     {% endif %}
   </div>

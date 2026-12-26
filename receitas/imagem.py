@@ -17,6 +17,10 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 MAIOR_LADO = 1600
 QUALIDADE_JPEG = 82
+# Limites de segurança: foto de celular passa folgada; arquivo gigante
+# ou imagem com pixels demais (bomba de descompressão) é recusado.
+TAMANHO_MAXIMO_BYTES = 20 * 1024 * 1024
+PIXELS_MAXIMOS = 50_000_000
 
 
 def processar_imagem(arquivo):
@@ -24,6 +28,10 @@ def processar_imagem(arquivo):
 
     Levanta ValueError se o arquivo não for uma imagem válida.
     """
+    tamanho = getattr(arquivo, 'size', None)
+    if tamanho is not None and tamanho > TAMANHO_MAXIMO_BYTES:
+        raise ValueError('A foto é grande demais (máximo 20 MB).')
+
     try:
         arquivo.seek(0)
     except (AttributeError, OSError):
@@ -31,6 +39,9 @@ def processar_imagem(arquivo):
 
     try:
         with Image.open(arquivo) as imagem_original:
+            largura, altura = imagem_original.size
+            if largura * altura > PIXELS_MAXIMOS:
+                raise ValueError('A foto é grande demais.')
             imagem = ImageOps.exif_transpose(imagem_original)
             imagem.load()
     except (UnidentifiedImageError, OSError, ValueError) as erro:

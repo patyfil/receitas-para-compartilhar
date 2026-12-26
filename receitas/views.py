@@ -2,6 +2,8 @@ import json
 import unicodedata
 from xml.sax.saxutils import escape as xml_escape
 
+from django.core.cache import cache
+from django.db.models import Avg, Count
 from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
@@ -30,9 +32,16 @@ def normalizar(texto):
 
 
 def receitas_publicas():
-    """Só receitas aprovadas aparecem para o público."""
+    """Só receitas aprovadas aparecem para o público.
+
+    Média e quantidade de avaliações vêm anotadas para os cartões
+    mostrarem as estrelas reais sem consultar o banco um a um.
+    """
     return models.Receita.objects.filter(
-        status=models.Receita.Status.APROVADA).select_related('categoria', 'usuario')
+        status=models.Receita.Status.APROVADA).select_related(
+        'categoria', 'usuario').annotate(
+        media_avaliacoes=Avg('avaliacoes__nota'),
+        total_avaliacoes=Count('avaliacoes'))
 
 
 def filtrar_receitas(q, categoria_nome):
@@ -126,9 +135,30 @@ def receita(request, receitaId):
         dados_estruturados['totalTime'] = f'PT{receita_unica.tempo_preparo_minutos}M'
     if receita_unica.porcoes:
         dados_estruturados['recipeYield'] = f'{receita_unica.porcoes} porções'
+    # aggregateRating só com avaliação real guardada, nunca inventada.
+    if receita_unica.avaliacao_total:
+        dados_estruturados['aggregateRating'] = {
+            '@type': 'AggregateRating',
+            'ratingValue': round(receita_unica.avaliacao_media, 1),
+            'ratingCount': receita_unica.avaliacao_total,
+            'bestRating': 5,
+            'worstRating': 1,
+        }
+
+    minha_avaliacao = None
+    if request.user.is_authenticated:
+        minha_avaliacao = models.Avaliacao.objects.filter(
+            receita=receita_unica, usuario=request.user).first()
+
+    # Escapa <, > e & para um título com "</script>" não quebrar a página
+    # nem injetar código (XSS) pelo JSON-LD.
+    dados_json = json.dumps(dados_estruturados, ensure_ascii=False).replace(
+        '<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
 
     context = {
-        'dados_estruturados': json.dumps(dados_estruturados, ensure_ascii=False),
+        'minha_avaliacao': minha_avaliacao,
+        'notas_avaliacao': range(1, 6),
+        'dados_estruturados': dados_json,
         'receita': receita_unica,
         'ingredientes': ingredientes,
         'modo_preparo': passos,
@@ -137,6 +167,33 @@ def receita(request, receitaId):
         'menuItems': menu_items(request)['menu_items'],
     }
     return render(request, 'receitas/receita.html', context)
+
+
+# Avaliação com estrelas (só quem tem conta; uma por pessoa, pode trocar)
+
+@login_required
+@require_POST
+def avaliarReceita(request, receitaId):
+    receita = get_object_or_404(models.Receita, id=receitaId)
+    if receita.status != models.Receita.Status.APROVADA:
+        raise Http404('Receita não encontrada.')
+    if request.user == receita.usuario:
+        messages.error(request, 'Você não avalia a própria receita.')
+        return redirect('receitas:receita', receitaId=receita.id)
+    try:
+        nota = int(request.POST.get('nota', ''))
+    except ValueError:
+        nota = 0
+    if nota < 1 or nota > 5:
+        messages.error(request, 'Escolha uma nota de 1 a 5 estrelas.')
+        return redirect('receitas:receita', receitaId=receita.id)
+    _, criada = models.Avaliacao.objects.update_or_create(
+        receita=receita, usuario=request.user, defaults={'nota': nota})
+    if criada:
+        messages.success(request, f'Avaliação registrada: {nota} de 5.')
+    else:
+        messages.success(request, f'Avaliação atualizada: {nota} de 5.')
+    return redirect('receitas:receita', receitaId=receita.id)
 
 
 def ler_inteiro_opcional(request, campo, rotulo, minimo=1, maximo=None):
@@ -395,24 +452,45 @@ def rejeitarReceita(request, receitaId):
 # Página de login
 
 
+# Freio simples contra força bruta no login, sem serviço externo:
+# depois de 5 erros seguidos para o mesmo usuário+endereço, espera
+# 15 minutos. A contagem fica no cache local do servidor.
+LOGIN_MAX_ERROS = 5
+LOGIN_ESPERA_SEGUNDOS = 15 * 60
+
+
+def _chave_login(request, username):
+    endereco = request.META.get('REMOTE_ADDR', '')
+    return f'login-erros:{normalizar(username)}:{endereco}'
+
+
 def loginUser(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
+        username = request.POST.get('username') or ''
         password = request.POST.get('password')
+        chave = _chave_login(request, username)
+        if cache.get(chave, 0) >= LOGIN_MAX_ERROS:
+            messages.add_message(
+                request, constants.ERROR,
+                'Muitas tentativas. Aguarde 15 minutos e tente de novo.')
+            return redirect('receitas:loginUser')
         user = authenticate(request, username=username, password=password)
         if user is not None:
+            cache.delete(chave)
             login(request, user)
             return redirect('receitas:index')
-        else:
-            messages.add_message(request, constants.ERROR,
-                                 'Usuário ou senha inválidos')
-            return redirect('receitas:loginUser')
+        erros = cache.get(chave, 0) + 1
+        cache.set(chave, erros, LOGIN_ESPERA_SEGUNDOS)
+        messages.add_message(request, constants.ERROR,
+                             'Usuário ou senha inválidos')
+        return redirect('receitas:loginUser')
     return render(request, 'receitas/login.html')
 
 # Página de logout
 
 
 @login_required
+@require_POST
 def logoutUser(request):
     if request.user.is_authenticated:
         logout(request)

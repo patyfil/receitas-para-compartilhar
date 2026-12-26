@@ -22,6 +22,12 @@
         <a class="botao-voltar" href="{% url 'receitas:index' %}">&larr; Voltar às receitas</a>
     </p>
 
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert {{ message.tags }}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
     <div class="titulo-receita">
         <h1>{{ receita.titulo }}</h1>
         <p class="subtitulo-receita">{{ receita.subtitulo }}</p>
@@ -30,6 +36,7 @@
 
     {% include 'partials/_status_receita.html' %}
     <div class="infos-receita-grande">{% include 'partials/_infos_receita.html' %}</div>
+    {% include 'partials/_avaliacao.html' %}
 
     <div class="acoes-detalhe nao-imprimir">
         <button type="button" class="btn-sec acao-detalhe" id="botao-imprimir">Imprimir</button>

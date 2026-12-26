@@ -1,0 +1,37 @@
+{% comment %}
+Bloco de avaliação da página da receita: média real + avaliar.
+Variáveis: receita, minha_avaliacao, notas_avaliacao.
+{% endcomment %}
+<section class="avaliacao nao-imprimir" aria-label="Avaliação da receita">
+  {% include 'partials/_estrelas.html' %}
+  {% if not receita.avaliacao_total %}
+    {% if request.user == receita.usuario %}
+  <p class="avaliacao-vazia">Ainda sem avaliações.</p>
+    {% else %}
+  <p class="avaliacao-vazia">Seja a primeira pessoa a avaliar</p>
+    {% endif %}
+  {% endif %}
+
+  {% if request.user.is_authenticated %}
+    {% if request.user == receita.usuario %}
+  <p class="avaliacao-dica">Você não avalia a própria receita.</p>
+    {% else %}
+  <form class="avaliacao-form" method="post" action="{% url 'receitas:avaliarReceita' receita.id %}">
+    {% csrf_token %}
+    <fieldset class="avaliacao-campo">
+      <legend>{% if minha_avaliacao %}Sua avaliação: {{ minha_avaliacao.nota }} de 5. Toque para trocar{% else %}Avalie esta receita{% endif %}</legend>
+      <div class="avaliacao-botoes" role="group" aria-label="Escolher nota de 1 a 5 estrelas">
+        {% for nota in notas_avaliacao %}
+        <button type="submit" name="nota" value="{{ nota }}"
+                class="avaliacao-botao{% if minha_avaliacao and nota <= minha_avaliacao.nota %} avaliacao-botao-ativo{% endif %}"
+                aria-label="Avaliar com {{ nota }} estrela{{ nota|pluralize }}"
+                aria-pressed="{% if minha_avaliacao and nota == minha_avaliacao.nota %}true{% else %}false{% endif %}">&#9733;</button>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </form>
+    {% endif %}
+  {% else %}
+  <p class="avaliacao-dica"><a href="{% url 'receitas:loginUser' %}">Entre</a> para avaliar esta receita.</p>
+  {% endif %}
+</section>

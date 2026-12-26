@@ -1,0 +1,14 @@
+{% comment %}
+Estrelas da média real da receita (variável: receita).
+Sem avaliação, não mostra número nenhum.
+{% endcomment %}
+{% if receita.avaliacao_total %}
+<p class="avaliacao-media">
+  <span class="estrelas" role="img"
+        aria-label="Avaliação média {{ receita.avaliacao_media_formatada }} de 5, {{ receita.avaliacao_total }} avaliaç{{ receita.avaliacao_total|pluralize:'ão,ões' }}">
+    {% for estrela in receita.avaliacao_estrelas %}<span class="estrela estrela-{{ estrela }}" aria-hidden="true">&#9733;</span>{% endfor %}
+  </span>
+  <span class="avaliacao-numero">{{ receita.avaliacao_media_formatada }}</span>
+  <span class="avaliacao-quantidade">({{ receita.avaliacao_total }} avaliaç{{ receita.avaliacao_total|pluralize:'ão,ões' }})</span>
+</p>
+{% endif %}

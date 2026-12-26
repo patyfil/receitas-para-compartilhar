@@ -44,6 +44,8 @@ urlpatterns = [
 
     # CRUD RECEITA
     path('receita/<int:receitaId>/detail/', views.receita, name='receita'),
+    path('receita/<int:receitaId>/avaliar/',
+         views.avaliarReceita, name='avaliarReceita'),
     path('receita/create', views.createReceita, name='createReceita'),
     path('receita/<int:receitaId>/update/',
          views.updateReceita, name='updateReceita'),
