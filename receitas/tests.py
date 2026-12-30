@@ -467,6 +467,14 @@ class AuditoriaUxTests(ReceitasTestCase):
         self.assertContains(resposta, 'class="eye-button"')
         self.assertContains(resposta, reverse('receitas:password_reset'))
 
+    def test_criar_conta_abre_cadastro_selecionado(self):
+        resposta = self.client.get(reverse('receitas:cadastroUser'))
+        self.assertContains(resposta, '<title>Criar conta')
+        self.assertContains(resposta, 'type="checkbox" checked')
+        self.assertContains(resposta, 'id="login-form" hidden')
+        self.assertContains(resposta, 'id="cadastro-form">')
+        self.assertContains(resposta, '>Criar conta</span>')
+
     def test_recuperacao_de_senha_envia_link(self):
         from django.core import mail
         User.objects.create_user('comemail', email='comemail@exemplo.com',

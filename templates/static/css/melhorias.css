@@ -1711,3 +1711,71 @@ button, input, select, textarea { font-family: inherit; }
     }
     a { color: #000; text-decoration: none; }
 }
+
+/* Cabeçalho em uma linha: logo à esquerda, menu à direita */
+header.cabecalho { padding: 10px 16px; }
+.menu-topo {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    max-width: 1100px;
+}
+.logo-link { flex: 0 0 auto; }
+.logo-link img { width: 220px; }
+.cabecalho-direita {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px 16px;
+    flex-wrap: wrap;
+}
+.menu-principal { width: auto; max-width: none; margin: 0; }
+.menu-principal ul { flex-wrap: nowrap; justify-content: flex-end; }
+.area-usuario { flex: 0 0 auto; }
+@media (max-width: 820px) {
+    header.cabecalho { padding: 8px 12px; }
+    .menu-topo { flex-direction: row; gap: 10px; }
+    .logo-link { justify-self: auto; }
+    .logo-link img { width: 128px; }
+    .cabecalho-direita { justify-content: flex-end; gap: 6px; }
+    .menu-principal { margin: 0; }
+    .menu-principal ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .menu-principal li { display: block; }
+    .menu-principal li:last-child:nth-child(odd) { grid-column: auto; }
+    .menu-link { flex: none; min-height: 44px; padding: 8px 12px; font-size: 14px; }
+    .menu-visitante ul { flex-wrap: nowrap; gap: 5px; }
+    .menu-principal.menu-visitante .menu-link { padding: 8px 9px; font-size: 13px; }
+    .area-usuario { gap: 8px; font-size: 14px; }
+    .botao-sair { min-height: 44px; padding: 8px 12px; }
+}
+@media (max-width: 380px) {
+    .logo-link img { width: 112px; }
+    .menu-topo { gap: 8px; }
+    .menu-principal.menu-visitante .menu-link { padding: 8px 7px; font-size: 12.5px; }
+}
+
+/* Rodapé desktop em uma linha: logo, copyright e ícones */
+@media (min-width: 821px) {
+    footer {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 14px 32px;
+    }
+    .logo-footer { order: 1; width: auto; margin: 0; }
+    img.logo-img-footer { width: 180px; height: auto; }
+    footer .copy {
+        order: 2;
+        width: auto;
+        display: flex;
+        gap: 8px;
+        white-space: nowrap;
+        padding: 0;
+    }
+    footer .copy span + span::before { content: "·"; margin-right: 8px; }
+    .redes-sociais { order: 3; width: auto; display: flex; margin: 0; }
+}

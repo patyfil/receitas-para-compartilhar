@@ -540,7 +540,8 @@ def criar_usuario(username, email, password):
 
 def cadastroUser(request):
     if request.method == 'GET':
-        return render(request, 'receitas/login.html')
+        return render(request, 'receitas/login.html',
+                      {'modo_cadastro': True})
     elif request.method == 'POST':
         username = request.POST.get('username')
         email = request.POST.get('email')
