@@ -1,6 +1,7 @@
 import django
 from django.contrib.messages import constants
-from pathlib import Path, os
+import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
